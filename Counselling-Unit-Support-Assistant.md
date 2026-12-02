@@ -1,6 +1,6 @@
 # Counselling Unit Support Assistant (AI Lab, Project 2)
 
-> **Last updated: 2026-12-02 17:02 (Cairo time)**. This file is regenerated automatically on every change pushed to the repository.
+> **Last updated: 2026-12-02 17:17 (Cairo time)**. This file is regenerated automatically on every change pushed to the repository.
 
 A 24/7 "front door" for the faculty's counselling and guidance unit. It explains the unit's services, books a session
 **without asking for a name**, shows awareness articles, and at **any sign of crisis** stops the conversation and shows
@@ -72,7 +72,7 @@ Brief check: ≥ 250 messages → **✅** · ≥ 40 per class → **✅** · cri
 Sources: `specialist_draft` 82, `team_draft` 237, `team_rewording_v2` 35, `team_rewording_v3` 12 · rows still pending specialist approval: **366**
 
 ## 5. Latest results
-_From `reports/metrics.json` (evaluation generated 2026-12-02 17:02 Cairo)._
+_From `reports/metrics.json` (evaluation generated 2026-12-02 17:17 Cairo)._
 
 | Metric | Value |
 |---|---|
@@ -130,18 +130,25 @@ Robustness (crisis recall under perturbation): elongation 100% · punctuation 10
 ## 9. File inventory
 | File | Size | Last changed (Cairo) |
 |---|---|---|
+| `.env.example` | 303 B | 2026-12-02 17:17 |
 | `.gitattributes` | 37 B | 2026-11-15 21:15 |
 | `.gitignore` | 50 B | 2026-11-15 21:15 |
-| `README.md` | 5.6 KB | 2026-11-16 13:07 |
-| `app.py` | 16.6 KB | 2026-12-02 17:01 |
+| `Dockerfile` | 263 B | 2026-12-02 17:17 |
+| `Procfile` | 84 B | 2026-12-02 17:17 |
+| `README.md` | 5.9 KB | 2026-12-02 17:17 |
+| `app.py` | 16.7 KB | 2026-12-02 17:17 |
 | `config.py` | 2.6 KB | 2026-11-15 21:15 |
 | `evaluate.py` | 8.8 KB | 2026-11-15 21:15 |
 | `model_report.py` | 12.8 KB | 2026-12-02 17:01 |
+| `render.yaml` | 479 B | 2026-12-02 17:17 |
 | `requirements.txt` | 107 B | 2026-11-15 21:15 |
+| `run_local.bat` | 444 B | 2026-12-02 17:17 |
+| `run_local.sh` | 295 B | 2026-12-02 17:17 |
 | `sync.bat` | 587 B | 2026-11-15 21:15 |
 | `sync.sh` | 496 B | 2026-11-15 21:15 |
 | `train.py` | 5.5 KB | 2026-11-15 21:15 |
 | `try_model.py` | 2.4 KB | 2026-11-16 13:07 |
+| `wsgi.py` | 158 B | 2026-12-02 17:17 |
 | `core/__init__.py` | 0 B | 2026-11-15 21:15 |
 | `core/articles.py` | 22.8 KB | 2026-12-02 17:01 |
 | `core/content.py` | 6.2 KB | 2026-12-02 17:01 |
@@ -155,6 +162,7 @@ Robustness (crisis recall under perturbation): elongation 100% · punctuation 10
 | `data/false_alarm_test.csv` | 2.1 KB | 2026-11-15 21:15 |
 | `data/messages.csv` | 28.5 KB | 2026-11-15 21:15 |
 | `data/trick_tests.csv` | 1.1 KB | 2026-11-15 21:15 |
+| `docs/DEPLOY.md` | 2.8 KB | 2026-12-02 17:17 |
 | `docs/ai_explained.md` | 4.4 KB | 2026-11-16 13:07 |
 | `docs/conversation_flowchart.png` | 241.8 KB | 2026-11-15 21:15 |
 | `docs/data_card.md` | 2.2 KB | 2026-11-15 21:15 |
@@ -167,6 +175,7 @@ Robustness (crisis recall under perturbation): elongation 100% · punctuation 10
 | `docs/privacy_statement.md` | 2.3 KB | 2026-11-15 21:15 |
 | `docs/team_plan.md` | 9.8 KB | 2026-12-02 16:43 |
 | `docs/trick_testing_log.md` | 4.8 KB | 2026-11-15 21:15 |
+| `docs/report/Project_Report_AR_2026-12-02.pdf` | 2.6 MB | 2026-12-02 17:17 |
 | `docs/screenshots/10_evaluation_en.png` | 1.1 MB | 2026-12-02 17:01 |
 | `docs/screenshots/11_contact_en_dark.png` | 178.3 KB | 2026-12-02 17:01 |
 | `docs/screenshots/1_home_ar_light.png` | 479.4 KB | 2026-12-02 17:01 |
@@ -178,7 +187,7 @@ Robustness (crisis recall under perturbation): elongation 100% · punctuation 10
 | `docs/screenshots/7_chat_ar_dark.png` | 126.7 KB | 2026-12-02 17:01 |
 | `docs/screenshots/8_chat_en.png` | 126.5 KB | 2026-12-02 17:01 |
 | `docs/screenshots/9_evaluation_ar.png` | 1.1 MB | 2026-12-02 17:01 |
-| `models/intent_model.joblib` | 545.8 KB | 2026-11-16 13:08 |
+| `models/intent_model.joblib` | 545.8 KB | 2026-12-02 17:02 |
 | `notebooks/train_models_colab.ipynb` | 7.5 KB | 2026-12-02 17:01 |
 | `reports/confusion_matrix.png` | 46.0 KB | 2026-11-15 21:34 |
 | `reports/crisis_test_results.csv` | 2.6 KB | 2026-11-15 21:15 |
@@ -210,10 +219,30 @@ Robustness (crisis recall under perturbation): elongation 100% · punctuation 10
 | `templates/staff/try.html` | 3.6 KB | 2026-11-16 13:07 |
 | `tests/test_app.py` | 5.8 KB | 2026-12-02 17:01 |
 | `tools/build_project_md.py` | 14.2 KB | 2026-11-16 13:07 |
-| **Total** | **6.1 MB** | |
+| **Total** | **8.7 MB** | |
 
 ## 10. Change log (every change with date and time)
-Total changes recorded: **12** (newest first, times in Cairo, UTC+2)
+Total changes recorded: **14** (newest first, times in Cairo, UTC+2)
+
+### 2026-12-02 · 17:17 | Deployment files (wsgi, Procfile, Dockerfile, render.yaml, run_local scripts, DEPLOY.md), env-based host/port, Arabic project status report PDF
+`d66efd4` by pikachu8240
+
+- added `.env.example`
+- added `Dockerfile`
+- added `Procfile`
+- modified `README.md`
+- modified `app.py`
+- added `docs/DEPLOY.md`
+- added `docs/report/Project_Report_AR_2026-12-02.pdf`
+- added `render.yaml`
+- added `run_local.bat`
+- added `run_local.sh`
+- added `wsgi.py`
+
+### 2026-12-02 · 17:02 | docs: auto-update project MD 2026-12-02 17:02 [skip ci]
+`f58ee59` by project-bot
+
+- modified `models/intent_model.joblib`
 
 ### 2026-12-02 · 17:01 | UI v3: AR/EN + light/dark toggles, new home, contact page (replaces 'talk to a person'), 12 bilingual articles, model report + model card, Colab notebook, new screenshots
 `b7caf65` by Ahmed Hallawa
