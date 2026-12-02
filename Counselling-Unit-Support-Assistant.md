@@ -1,6 +1,6 @@
 # Counselling Unit Support Assistant (AI Lab, Project 2)
 
-> **Last updated: 2026-12-02 16:44 (Cairo time)**. This file is regenerated automatically on every change pushed to the repository.
+> **Last updated: 2026-12-02 17:02 (Cairo time)**. This file is regenerated automatically on every change pushed to the repository.
 
 A 24/7 "front door" for the faculty's counselling and guidance unit. It explains the unit's services, books a session
 **without asking for a name**, shows awareness articles, and at **any sign of crisis** stops the conversation and shows
@@ -72,7 +72,7 @@ Brief check: ≥ 250 messages → **✅** · ≥ 40 per class → **✅** · cri
 Sources: `specialist_draft` 82, `team_draft` 237, `team_rewording_v2` 35, `team_rewording_v3` 12 · rows still pending specialist approval: **366**
 
 ## 5. Latest results
-_From `reports/metrics.json` (evaluation generated 2026-12-02 16:43 Cairo)._
+_From `reports/metrics.json` (evaluation generated 2026-12-02 17:02 Cairo)._
 
 | Metric | Value |
 |---|---|
@@ -133,18 +133,21 @@ Robustness (crisis recall under perturbation): elongation 100% · punctuation 10
 | `.gitattributes` | 37 B | 2026-11-15 21:15 |
 | `.gitignore` | 50 B | 2026-11-15 21:15 |
 | `README.md` | 5.6 KB | 2026-11-16 13:07 |
-| `app.py` | 15.2 KB | 2026-11-16 13:07 |
+| `app.py` | 16.6 KB | 2026-12-02 17:01 |
 | `config.py` | 2.6 KB | 2026-11-15 21:15 |
 | `evaluate.py` | 8.8 KB | 2026-11-15 21:15 |
+| `model_report.py` | 12.8 KB | 2026-12-02 17:01 |
 | `requirements.txt` | 107 B | 2026-11-15 21:15 |
 | `sync.bat` | 587 B | 2026-11-15 21:15 |
 | `sync.sh` | 496 B | 2026-11-15 21:15 |
 | `train.py` | 5.5 KB | 2026-11-15 21:15 |
 | `try_model.py` | 2.4 KB | 2026-11-16 13:07 |
 | `core/__init__.py` | 0 B | 2026-11-15 21:15 |
-| `core/content.py` | 10.5 KB | 2026-11-15 21:15 |
+| `core/articles.py` | 22.8 KB | 2026-12-02 17:01 |
+| `core/content.py` | 6.2 KB | 2026-12-02 17:01 |
 | `core/crisis.py` | 3.1 KB | 2026-11-15 21:15 |
 | `core/excel_db.py` | 3.9 KB | 2026-11-15 21:15 |
+| `core/i18n.py` | 16.9 KB | 2026-12-02 17:01 |
 | `core/model.py` | 4.0 KB | 2026-11-16 13:07 |
 | `core/text_clean.py` | 1.4 KB | 2026-11-15 21:15 |
 | `data/crisis_keywords.txt` | 3.7 KB | 2026-11-15 21:15 |
@@ -159,56 +162,88 @@ Robustness (crisis recall under perturbation): elongation 100% · punctuation 10
 | `docs/flowchart.dot` | 2.2 KB | 2026-11-15 21:15 |
 | `docs/flowchart_v2.dot` | 1.2 KB | 2026-12-02 16:43 |
 | `docs/flowchart_v2.png` | 159.0 KB | 2026-12-02 16:43 |
+| `docs/model_card.md` | 4.2 KB | 2026-12-02 17:01 |
 | `docs/presentation_demo_script.md` | 2.0 KB | 2026-11-15 21:15 |
 | `docs/privacy_statement.md` | 2.3 KB | 2026-11-15 21:15 |
 | `docs/team_plan.md` | 9.8 KB | 2026-12-02 16:43 |
 | `docs/trick_testing_log.md` | 4.8 KB | 2026-11-15 21:15 |
-| `docs/screenshots/10_article.png` | 142.8 KB | 2026-12-02 16:43 |
-| `docs/screenshots/11_privacy.png` | 251.1 KB | 2026-12-02 16:43 |
-| `docs/screenshots/12_talk.png` | 114.9 KB | 2026-12-02 16:43 |
-| `docs/screenshots/1_home.png` | 186.6 KB | 2026-12-02 16:17 |
-| `docs/screenshots/2_booking_form.png` | 411.8 KB | 2026-12-02 16:17 |
-| `docs/screenshots/3_booked.png` | 85.1 KB | 2026-12-02 16:43 |
-| `docs/screenshots/4_crisis.png` | 397.4 KB | 2026-12-02 16:17 |
-| `docs/screenshots/5_staff.png` | 177.8 KB | 2026-12-02 16:43 |
-| `docs/screenshots/6_eval.png` | 496.4 KB | 2026-12-02 16:43 |
-| `docs/screenshots/7_mobile.png` | 217.0 KB | 2026-12-02 16:17 |
-| `docs/screenshots/8_ai_test_bench.png` | 199.4 KB | 2026-12-02 16:43 |
-| `docs/screenshots/9_awareness.png` | 160.3 KB | 2026-12-02 16:43 |
+| `docs/screenshots/10_evaluation_en.png` | 1.1 MB | 2026-12-02 17:01 |
+| `docs/screenshots/11_contact_en_dark.png` | 178.3 KB | 2026-12-02 17:01 |
+| `docs/screenshots/1_home_ar_light.png` | 479.4 KB | 2026-12-02 17:01 |
+| `docs/screenshots/2_home_en_dark.png` | 575.0 KB | 2026-12-02 17:01 |
+| `docs/screenshots/3_home_mobile.png` | 412.1 KB | 2026-12-02 17:01 |
+| `docs/screenshots/4_contact_ar.png` | 179.6 KB | 2026-12-02 17:01 |
+| `docs/screenshots/5_awareness_ar.png` | 290.3 KB | 2026-12-02 17:01 |
+| `docs/screenshots/6_article_en.png` | 198.1 KB | 2026-12-02 17:01 |
+| `docs/screenshots/7_chat_ar_dark.png` | 126.7 KB | 2026-12-02 17:01 |
+| `docs/screenshots/8_chat_en.png` | 126.5 KB | 2026-12-02 17:01 |
+| `docs/screenshots/9_evaluation_ar.png` | 1.1 MB | 2026-12-02 17:01 |
 | `models/intent_model.joblib` | 545.8 KB | 2026-11-16 13:08 |
+| `notebooks/train_models_colab.ipynb` | 7.5 KB | 2026-12-02 17:01 |
 | `reports/confusion_matrix.png` | 46.0 KB | 2026-11-15 21:34 |
 | `reports/crisis_test_results.csv` | 2.6 KB | 2026-11-15 21:15 |
 | `reports/false_alarm_results.csv` | 2.5 KB | 2026-11-15 21:15 |
 | `reports/metrics.json` | 2.9 KB | 2026-11-15 21:15 |
+| `reports/model_report.json` | 9.2 KB | 2026-12-02 17:01 |
 | `reports/model_selection.json` | 757 B | 2026-11-15 21:15 |
 | `reports/trick_results.csv` | 1.7 KB | 2026-11-15 21:15 |
-| `static/a11y.js` | 916 B | 2026-11-15 21:15 |
-| `static/chat.js` | 7.0 KB | 2026-11-15 21:15 |
-| `static/style.css` | 17.8 KB | 2026-12-02 16:17 |
+| `static/a11y.js` | 473 B | 2026-12-02 17:01 |
+| `static/chat.js` | 7.0 KB | 2026-12-02 17:01 |
+| `static/style.css` | 24.1 KB | 2026-12-02 17:01 |
 | `static/fonts/READEX-PRO-LICENSE.txt` | 4.3 KB | 2026-12-02 16:17 |
 | `static/fonts/readex-pro-arabic-400-normal.woff2` | 9.5 KB | 2026-12-02 16:17 |
 | `static/fonts/readex-pro-arabic-600-normal.woff2` | 10.2 KB | 2026-12-02 16:17 |
 | `static/fonts/readex-pro-arabic-700-normal.woff2` | 10.1 KB | 2026-12-02 16:17 |
 | `static/fonts/readex-pro-latin-400-normal.woff2` | 14.1 KB | 2026-12-02 16:17 |
 | `static/fonts/readex-pro-latin-700-normal.woff2` | 14.6 KB | 2026-12-02 16:17 |
-| `templates/article.html` | 654 B | 2026-11-15 21:15 |
-| `templates/awareness.html` | 714 B | 2026-11-15 21:15 |
-| `templates/base.html` | 2.6 KB | 2026-12-02 16:17 |
-| `templates/chat.html` | 4.3 KB | 2026-12-02 16:17 |
-| `templates/index.html` | 2.2 KB | 2026-11-15 21:15 |
-| `templates/message.html` | 218 B | 2026-11-15 21:15 |
-| `templates/privacy.html` | 2.8 KB | 2026-11-15 21:15 |
-| `templates/talk.html` | 711 B | 2026-11-15 21:15 |
+| `templates/article.html` | 1014 B | 2026-12-02 17:01 |
+| `templates/awareness.html` | 1.5 KB | 2026-12-02 17:01 |
+| `templates/base.html` | 3.1 KB | 2026-12-02 17:01 |
+| `templates/chat.html` | 4.1 KB | 2026-12-02 17:01 |
+| `templates/contact.html` | 1.9 KB | 2026-12-02 17:01 |
+| `templates/index.html` | 2.2 KB | 2026-12-02 17:01 |
+| `templates/message.html` | 208 B | 2026-12-02 17:01 |
+| `templates/privacy.html` | 683 B | 2026-12-02 17:01 |
 | `templates/staff/dashboard.html` | 3.5 KB | 2026-11-16 13:07 |
-| `templates/staff/evaluation.html` | 4.2 KB | 2026-11-15 21:15 |
+| `templates/staff/evaluation.html` | 14.1 KB | 2026-12-02 17:01 |
 | `templates/staff/login.html` | 923 B | 2026-11-15 21:15 |
 | `templates/staff/try.html` | 3.6 KB | 2026-11-16 13:07 |
-| `tests/test_app.py` | 4.8 KB | 2026-11-16 13:07 |
+| `tests/test_app.py` | 5.8 KB | 2026-12-02 17:01 |
 | `tools/build_project_md.py` | 14.2 KB | 2026-11-16 13:07 |
-| **Total** | **4.0 MB** | |
+| **Total** | **6.1 MB** | |
 
 ## 10. Change log (every change with date and time)
-Total changes recorded: **10** (newest first, times in Cairo, UTC+2)
+Total changes recorded: **12** (newest first, times in Cairo, UTC+2)
+
+### 2026-12-02 · 17:01 | UI v3: AR/EN + light/dark toggles, new home, contact page (replaces 'talk to a person'), 12 bilingual articles, model report + model card, Colab notebook, new screenshots
+`b7caf65` by Ahmed Hallawa
+
+- modified `app.py`
+- added `core/articles.py`
+- modified `core/content.py`
+- added `core/i18n.py`
+- added `docs/model_card.md`
+- deleted `docs/screenshots/10_article.png`
+- added `docs/screenshots/10_evaluation_en.png`
+- added `docs/screenshots/11_contact_en_dark.png`
+- deleted `docs/screenshots/11_privacy.png`
+- deleted `docs/screenshots/12_talk.png`
+- deleted `docs/screenshots/1_home.png`
+- added `docs/screenshots/1_home_ar_light.png`
+- deleted `docs/screenshots/2_booking_form.png`
+- added `docs/screenshots/2_home_en_dark.png`
+- deleted `docs/screenshots/3_booked.png`
+- added `docs/screenshots/3_home_mobile.png`
+- added `docs/screenshots/4_contact_ar.png`
+- deleted `docs/screenshots/4_crisis.png`
+- added `docs/screenshots/5_awareness_ar.png`
+- deleted `docs/screenshots/5_staff.png`
+- added `docs/screenshots/6_article_en.png`
+- deleted `docs/screenshots/6_eval.png`
+- added `docs/screenshots/7_chat_ar_dark.png`
+- deleted `docs/screenshots/7_mobile.png`
+- deleted `docs/screenshots/8_ai_test_bench.png`
+- … and 20 more files
 
 ### 2026-12-02 · 16:43 | Add 6-person team plan (docs/team_plan.md), v2 flowchart, refresh all screenshots with theme B
 `4a8485c` by Ahmed Hallawa
