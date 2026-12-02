@@ -35,6 +35,7 @@ from core.text_clean import detect_language
 app = Flask(__name__)
 app.config.update(SECRET_KEY=config.SECRET_KEY,
                   SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax",
+                  SESSION_COOKIE_SECURE=os.environ.get("COOKIE_SECURE") == "1",   # set on HTTPS hosting
                   PERMANENT_SESSION_LIFETIME=timedelta(hours=2))
 
 assistant = Assistant(config.MODEL_PATH, config.KEYWORDS_PATH, config.LOW_CONFIDENCE)
@@ -433,4 +434,5 @@ def not_found(e):
 
 
 if __name__ == "__main__":
-    app.run(debug=os.environ.get("FLASK_DEBUG") == "1", host="127.0.0.1", port=5000)
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1",
+            host=os.environ.get("HOST", "127.0.0.1"), port=int(os.environ.get("PORT", "5000")))

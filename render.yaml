@@ -1,0 +1,14 @@
+# Render.com blueprint (free web service). NOTE: free disks are ephemeral -> bookings.xlsx is lost on redeploy.
+services:
+  - type: web
+    name: counselling-assistant
+    runtime: python
+    buildCommand: pip install -r requirements.txt gunicorn
+    startCommand: gunicorn wsgi:application --workers 1 --threads 4
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "1"
+      - key: STAFF_PASSWORD_HASH
+        sync: false

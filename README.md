@@ -84,3 +84,8 @@ instance/           bookings.xlsx (created at runtime, stays on the unit's compu
 All responses, awareness texts, crisis examples and keywords are **drafts** and must be approved by the unit's specialists.
 The unit should also write a **fresh crisis test set** for final acceptance (see the limitations in `docs/trick_testing_log.md`).
 Deploy only with the unit's approval.
+
+## Run / Deploy
+- Local one-click: `run_local.bat` (Windows) or `./run_local.sh`.
+- Production: `gunicorn wsgi:application` (see `docs/DEPLOY.md`; GitHub Pages cannot run Flask, PythonAnywhere recommended).
+- Full Arabic status report: `docs/report/Project_Report_AR_2026-12-02.pdf`.
