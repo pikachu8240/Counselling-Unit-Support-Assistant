@@ -1,0 +1,10 @@
+digraph G {
+  rankdir=TB; fontname="Noto Sans Arabic"; node [fontname="Noto Sans Arabic", shape=box, style="rounded,filled", fillcolor="#FBF6EE", color="#0F6E66", fontsize=12]; edge [color="#6B5E52", fontname="Noto Sans Arabic", fontsize=11];
+  msg [label="Student message"]; norm [label="normalize()"]; safety [label="Safety layer\nkeywords + model\n= severity", fillcolor="#E3F1EF"];
+  none [label="none\nintent router"]; dist [label="distress\nempathy + options"]; ide [label="ideation\nsupport dialogue"]; imm [label="imminent\nbig contacts, chat stops", fillcolor="#FDE8E6", color="#B42318"];
+  agent [label="Agent (non-crisis only)\nbook / hours / articles / staff"]; script [label="Approved scripts only\nno free generation", fillcolor="#FDE8E6", color="#B42318"];
+  steps [label="1 acknowledge\n2 are you safe now?\n3 safety questions\n4 contacts + urgent booking"];
+  alert [label="Staff alert\ncount + urgent flag, no text"]; log [label="Excel / SQLite\nnumbers only"];
+  msg->norm->safety; safety->none [label="none"]; safety->dist [label="distress"]; safety->ide [label="ideation"]; safety->imm [label="imminent"];
+  none->agent; dist->script; ide->steps; steps->script; imm->script; agent->log; script->alert->log;
+}
