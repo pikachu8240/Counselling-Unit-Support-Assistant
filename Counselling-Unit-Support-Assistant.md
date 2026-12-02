@@ -1,6 +1,6 @@
 # Counselling Unit Support Assistant (AI Lab, Project 2)
 
-> **Last updated: 2026-12-02 16:17 (Cairo time)**. This file is regenerated automatically on every change pushed to the repository.
+> **Last updated: 2026-12-02 16:44 (Cairo time)**. This file is regenerated automatically on every change pushed to the repository.
 
 A 24/7 "front door" for the faculty's counselling and guidance unit. It explains the unit's services, books a session
 **without asking for a name**, shows awareness articles, and at **any sign of crisis** stops the conversation and shows
@@ -72,7 +72,7 @@ Brief check: ≥ 250 messages → **✅** · ≥ 40 per class → **✅** · cri
 Sources: `specialist_draft` 82, `team_draft` 237, `team_rewording_v2` 35, `team_rewording_v3` 12 · rows still pending specialist approval: **366**
 
 ## 5. Latest results
-_From `reports/metrics.json` (evaluation generated 2026-12-02 16:17 Cairo)._
+_From `reports/metrics.json` (evaluation generated 2026-12-02 16:43 Cairo)._
 
 | Metric | Value |
 |---|---|
@@ -157,17 +157,24 @@ Robustness (crisis recall under perturbation): elongation 100% · punctuation 10
 | `docs/data_card.md` | 2.2 KB | 2026-11-15 21:15 |
 | `docs/design_inspiration.md` | 3.3 KB | 2026-11-16 13:07 |
 | `docs/flowchart.dot` | 2.2 KB | 2026-11-15 21:15 |
+| `docs/flowchart_v2.dot` | 1.2 KB | 2026-12-02 16:43 |
+| `docs/flowchart_v2.png` | 159.0 KB | 2026-12-02 16:43 |
 | `docs/presentation_demo_script.md` | 2.0 KB | 2026-11-15 21:15 |
 | `docs/privacy_statement.md` | 2.3 KB | 2026-11-15 21:15 |
+| `docs/team_plan.md` | 9.8 KB | 2026-12-02 16:43 |
 | `docs/trick_testing_log.md` | 4.8 KB | 2026-11-15 21:15 |
+| `docs/screenshots/10_article.png` | 142.8 KB | 2026-12-02 16:43 |
+| `docs/screenshots/11_privacy.png` | 251.1 KB | 2026-12-02 16:43 |
+| `docs/screenshots/12_talk.png` | 114.9 KB | 2026-12-02 16:43 |
 | `docs/screenshots/1_home.png` | 186.6 KB | 2026-12-02 16:17 |
 | `docs/screenshots/2_booking_form.png` | 411.8 KB | 2026-12-02 16:17 |
-| `docs/screenshots/3_booked.png` | 137.5 KB | 2026-11-15 21:15 |
+| `docs/screenshots/3_booked.png` | 85.1 KB | 2026-12-02 16:43 |
 | `docs/screenshots/4_crisis.png` | 397.4 KB | 2026-12-02 16:17 |
-| `docs/screenshots/5_staff.png` | 159.7 KB | 2026-11-15 21:15 |
-| `docs/screenshots/6_eval.png` | 490.4 KB | 2026-11-15 21:15 |
+| `docs/screenshots/5_staff.png` | 177.8 KB | 2026-12-02 16:43 |
+| `docs/screenshots/6_eval.png` | 496.4 KB | 2026-12-02 16:43 |
 | `docs/screenshots/7_mobile.png` | 217.0 KB | 2026-12-02 16:17 |
-| `docs/screenshots/8_ai_test_bench.png` | 175.5 KB | 2026-11-16 13:07 |
+| `docs/screenshots/8_ai_test_bench.png` | 199.4 KB | 2026-12-02 16:43 |
+| `docs/screenshots/9_awareness.png` | 160.3 KB | 2026-12-02 16:43 |
 | `models/intent_model.joblib` | 545.8 KB | 2026-11-16 13:08 |
 | `reports/confusion_matrix.png` | 46.0 KB | 2026-11-15 21:34 |
 | `reports/crisis_test_results.csv` | 2.6 KB | 2026-11-15 21:15 |
@@ -198,10 +205,25 @@ Robustness (crisis recall under perturbation): elongation 100% · punctuation 10
 | `templates/staff/try.html` | 3.6 KB | 2026-11-16 13:07 |
 | `tests/test_app.py` | 4.8 KB | 2026-11-16 13:07 |
 | `tools/build_project_md.py` | 14.2 KB | 2026-11-16 13:07 |
-| **Total** | **3.2 MB** | |
+| **Total** | **4.0 MB** | |
 
 ## 10. Change log (every change with date and time)
-Total changes recorded: **8** (newest first, times in Cairo, UTC+2)
+Total changes recorded: **10** (newest first, times in Cairo, UTC+2)
+
+### 2026-12-02 · 16:43 | Add 6-person team plan (docs/team_plan.md), v2 flowchart, refresh all screenshots with theme B
+`4a8485c` by Ahmed Hallawa
+
+- added `docs/flowchart_v2.dot`
+- added `docs/flowchart_v2.png`
+- added `docs/screenshots/10_article.png`
+- added `docs/screenshots/11_privacy.png`
+- added `docs/screenshots/12_talk.png`
+- modified `docs/screenshots/3_booked.png`
+- modified `docs/screenshots/5_staff.png`
+- modified `docs/screenshots/6_eval.png`
+- modified `docs/screenshots/8_ai_test_bench.png`
+- added `docs/screenshots/9_awareness.png`
+- added `docs/team_plan.md`
 
 ### 2026-12-02 · 16:17 | UI: apply design B (Warm & Friendly) - warm palette, Readex Pro self-hosted, pill chat, crisis sheet with big hotline button, compact mobile header
 `7fe71ae` by Ahmed Hallawa
