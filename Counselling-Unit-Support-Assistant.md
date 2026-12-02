@@ -1,6 +1,6 @@
 # Counselling Unit Support Assistant (AI Lab, Project 2)
 
-> **Last updated: 2026-11-16 13:08 (Cairo time)**. This file is regenerated automatically on every change pushed to the repository.
+> **Last updated: 2026-12-02 16:17 (Cairo time)**. This file is regenerated automatically on every change pushed to the repository.
 
 A 24/7 "front door" for the faculty's counselling and guidance unit. It explains the unit's services, books a session
 **without asking for a name**, shows awareness articles, and at **any sign of crisis** stops the conversation and shows
@@ -72,7 +72,7 @@ Brief check: ≥ 250 messages → **✅** · ≥ 40 per class → **✅** · cri
 Sources: `specialist_draft` 82, `team_draft` 237, `team_rewording_v2` 35, `team_rewording_v3` 12 · rows still pending specialist approval: **366**
 
 ## 5. Latest results
-_From `reports/metrics.json` (evaluation generated 2026-11-16 13:08 Cairo)._
+_From `reports/metrics.json` (evaluation generated 2026-12-02 16:17 Cairo)._
 
 | Metric | Value |
 |---|---|
@@ -160,15 +160,15 @@ Robustness (crisis recall under perturbation): elongation 100% · punctuation 10
 | `docs/presentation_demo_script.md` | 2.0 KB | 2026-11-15 21:15 |
 | `docs/privacy_statement.md` | 2.3 KB | 2026-11-15 21:15 |
 | `docs/trick_testing_log.md` | 4.8 KB | 2026-11-15 21:15 |
-| `docs/screenshots/1_home.png` | 175.5 KB | 2026-11-15 21:15 |
-| `docs/screenshots/2_booking_form.png` | 197.8 KB | 2026-11-15 21:15 |
+| `docs/screenshots/1_home.png` | 186.6 KB | 2026-12-02 16:17 |
+| `docs/screenshots/2_booking_form.png` | 411.8 KB | 2026-12-02 16:17 |
 | `docs/screenshots/3_booked.png` | 137.5 KB | 2026-11-15 21:15 |
-| `docs/screenshots/4_crisis.png` | 165.1 KB | 2026-11-15 21:15 |
+| `docs/screenshots/4_crisis.png` | 397.4 KB | 2026-12-02 16:17 |
 | `docs/screenshots/5_staff.png` | 159.7 KB | 2026-11-15 21:15 |
 | `docs/screenshots/6_eval.png` | 490.4 KB | 2026-11-15 21:15 |
-| `docs/screenshots/7_mobile.png` | 79.5 KB | 2026-11-15 21:15 |
+| `docs/screenshots/7_mobile.png` | 217.0 KB | 2026-12-02 16:17 |
 | `docs/screenshots/8_ai_test_bench.png` | 175.5 KB | 2026-11-16 13:07 |
-| `models/intent_model.joblib` | 545.8 KB | 2026-11-15 21:34 |
+| `models/intent_model.joblib` | 545.8 KB | 2026-11-16 13:08 |
 | `reports/confusion_matrix.png` | 46.0 KB | 2026-11-15 21:34 |
 | `reports/crisis_test_results.csv` | 2.6 KB | 2026-11-15 21:15 |
 | `reports/false_alarm_results.csv` | 2.5 KB | 2026-11-15 21:15 |
@@ -177,11 +177,17 @@ Robustness (crisis recall under perturbation): elongation 100% · punctuation 10
 | `reports/trick_results.csv` | 1.7 KB | 2026-11-15 21:15 |
 | `static/a11y.js` | 916 B | 2026-11-15 21:15 |
 | `static/chat.js` | 7.0 KB | 2026-11-15 21:15 |
-| `static/style.css` | 10.8 KB | 2026-11-15 21:15 |
+| `static/style.css` | 17.8 KB | 2026-12-02 16:17 |
+| `static/fonts/READEX-PRO-LICENSE.txt` | 4.3 KB | 2026-12-02 16:17 |
+| `static/fonts/readex-pro-arabic-400-normal.woff2` | 9.5 KB | 2026-12-02 16:17 |
+| `static/fonts/readex-pro-arabic-600-normal.woff2` | 10.2 KB | 2026-12-02 16:17 |
+| `static/fonts/readex-pro-arabic-700-normal.woff2` | 10.1 KB | 2026-12-02 16:17 |
+| `static/fonts/readex-pro-latin-400-normal.woff2` | 14.1 KB | 2026-12-02 16:17 |
+| `static/fonts/readex-pro-latin-700-normal.woff2` | 14.6 KB | 2026-12-02 16:17 |
 | `templates/article.html` | 654 B | 2026-11-15 21:15 |
 | `templates/awareness.html` | 714 B | 2026-11-15 21:15 |
-| `templates/base.html` | 2.5 KB | 2026-11-15 21:15 |
-| `templates/chat.html` | 4.3 KB | 2026-11-15 21:15 |
+| `templates/base.html` | 2.6 KB | 2026-12-02 16:17 |
+| `templates/chat.html` | 4.3 KB | 2026-12-02 16:17 |
 | `templates/index.html` | 2.2 KB | 2026-11-15 21:15 |
 | `templates/message.html` | 218 B | 2026-11-15 21:15 |
 | `templates/privacy.html` | 2.8 KB | 2026-11-15 21:15 |
@@ -192,10 +198,32 @@ Robustness (crisis recall under perturbation): elongation 100% · punctuation 10
 | `templates/staff/try.html` | 3.6 KB | 2026-11-16 13:07 |
 | `tests/test_app.py` | 4.8 KB | 2026-11-16 13:07 |
 | `tools/build_project_md.py` | 14.2 KB | 2026-11-16 13:07 |
-| **Total** | **2.6 MB** | |
+| **Total** | **3.2 MB** | |
 
 ## 10. Change log (every change with date and time)
-Total changes recorded: **6** (newest first, times in Cairo, UTC+2)
+Total changes recorded: **8** (newest first, times in Cairo, UTC+2)
+
+### 2026-12-02 · 16:17 | UI: apply design B (Warm & Friendly) - warm palette, Readex Pro self-hosted, pill chat, crisis sheet with big hotline button, compact mobile header
+`7fe71ae` by Ahmed Hallawa
+
+- modified `docs/screenshots/1_home.png`
+- modified `docs/screenshots/2_booking_form.png`
+- modified `docs/screenshots/4_crisis.png`
+- modified `docs/screenshots/7_mobile.png`
+- added `static/fonts/READEX-PRO-LICENSE.txt`
+- added `static/fonts/readex-pro-arabic-400-normal.woff2`
+- added `static/fonts/readex-pro-arabic-600-normal.woff2`
+- added `static/fonts/readex-pro-arabic-700-normal.woff2`
+- added `static/fonts/readex-pro-latin-400-normal.woff2`
+- added `static/fonts/readex-pro-latin-700-normal.woff2`
+- modified `static/style.css`
+- modified `templates/base.html`
+- modified `templates/chat.html`
+
+### 2026-11-16 · 13:08 | docs: auto-update project MD 2026-11-16 13:08 [skip ci]
+`b1d6143` by project-bot
+
+- modified `models/intent_model.joblib`
 
 ### 2026-11-16 · 13:07 | Add AI test bench (/staff/try + try_model.py), AI and design docs
 `74fc2e5` by Ahmed Hallawa
