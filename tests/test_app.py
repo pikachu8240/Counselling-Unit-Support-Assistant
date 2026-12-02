@@ -33,9 +33,9 @@ def all_cells(path):
 
 
 def test_every_page_has_emergency_banner(client):
-    for url in ["/", "/chat", "/awareness", "/awareness/exam-stress", "/privacy", "/talk-to-a-person", "/staff/login"]:
+    for url in ["/", "/chat", "/awareness", "/awareness/exam-stress", "/privacy", "/contact", "/staff/login"]:
         html = client.get(url).get_data(as_text=True)
-        assert "16328" in html and "Talk to a person" in html, url
+        assert "16328" in html and ("تواصل مع الوحدة" in html or "Contact the unit" in html), url
 
 
 def test_crisis_path_arabic_and_english(client):
@@ -111,3 +111,28 @@ def test_ai_test_bench(client):
     assert r.status_code == 200 and "القرار: أزمة" in html
     r = client.post("/staff/try", data={"message": "الوحدة بتفتح امتى", "csrf": client.token})
     assert "القرار: services" in r.get_data(as_text=True)
+
+
+def test_language_and_theme_toggles(client):
+    r = client.get("/lang/en?next=/awareness", follow_redirects=True)
+    html = r.get_data(as_text=True)
+    assert 'lang="en"' in html and 'dir="ltr"' in html and "Awareness articles" in html
+    assert 'id="theme-toggle"' in html and "A+" not in html
+    r = client.get("/lang/ar?next=/", follow_redirects=True)
+    assert 'dir="rtl"' in r.get_data(as_text=True)
+    # open-redirect guard
+    assert client.get("/lang/en?next=//evil.com").headers["Location"].endswith("/")
+
+
+def test_old_talk_url_redirects(client):
+    assert client.get("/talk-to-a-person").status_code == 301
+
+
+def test_all_articles_render_both_languages(client):
+    from core.articles import ARTICLES
+    assert len(ARTICLES) >= 12
+    for lang in ("ar", "en"):
+        client.get(f"/lang/{lang}")
+        for a in ARTICLES:
+            assert a["title"]["ar"] and a["title"]["en"] and a["body"]["ar"] and a["body"]["en"]
+            assert client.get(f"/awareness/{a['slug']}").status_code == 200

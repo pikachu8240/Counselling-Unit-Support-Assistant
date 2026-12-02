@@ -1,14 +1,19 @@
 {% extends "base.html" %}
-{% block title %}{{ a.title }}{% endblock %}
+{% block title %}{{ a.title[L] }}{% endblock %}
 {% block content %}
 <article class="page article">
-  <a class="back" href="{{ url_for('awareness') }}">→ كل المقالات</a>
-  <h1><span aria-hidden="true">{{ a.icon }}</span> {{ a.title }}</h1>
-  <p class="lead">{{ a.summary }}</p>
-  {% for p in a.body %}<p>{{ p }}</p>{% endfor %}
+  <a class="back" href="{{ url_for('awareness') }}">{{ '→' if L == 'ar' else '←' }} {{ t('aw.all') }}</a>
+  <h1><span aria-hidden="true">{{ a.icon }}</span> {{ a.title[L] }}</h1>
+  <p class="meta">{{ a.minutes }} {{ t('aw.min') }}</p>
+  <p class="lead">{{ a.summary[L] }}</p>
+  {% for p in a.body[L] %}<p>{{ p }}</p>{% endfor %}
+  {% if a.tips %}<h2>{{ t('aw.tips') }}</h2>
+  <ol class="steps-list">{% for x in a.tips[L] %}<li>{{ x }}</li>{% endfor %}</ol>{% endif %}
   <div class="callout">
-    عايز تتكلم مع حد عن ده؟ <a class="btn primary small" href="{{ url_for('chat') }}">احجز جلسة</a>
+    {{ t('aw.talk') }} <a class="btn primary small" href="{{ url_for('chat') }}">{{ t('aw.book') }}</a>
   </div>
-  <p class="draft">المحتوى: مسودة بانتظار اعتماد أخصائيي الوحدة.</p>
+  {% if related %}<h2>{{ t('aw.related') }}</h2>
+  <div class="rel">{% for r in related %}<a href="{{ url_for('awareness_article', slug=r.slug) }}">{{ r.icon }} {{ r.title[L] }}</a>{% endfor %}</div>{% endif %}
+  <p class="draft">{{ t('aw.draft') }}</p>
 </article>
 {% endblock %}

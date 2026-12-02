@@ -1,77 +1,162 @@
 {% extends "base.html" %}
-{% block title %}تقييم النموذج{% endblock %}
+{% block title %}{{ b('تقييم النموذج', 'Model evaluation') }}{% endblock %}
 {% block content %}
-<section class="page wide" dir="ltr" style="text-align:left">
+<section class="page wide">
   <div class="staff-head">
-    <h1>Model evaluation</h1>
-    <a class="btn ghost small" href="{{ url_for('staff_dashboard') }}">← Dashboard</a>
+    <h1>{{ b('تقييم النموذج', 'Model evaluation') }}</h1>
+    <a class="btn ghost small" href="{{ url_for('staff_dashboard') }}">{{ b('→ لوحة الموظفين', '← Dashboard') }}</a>
   </div>
   {% if not m %}
-  <p>No evaluation yet. Run <code>python train.py</code> then <code>python evaluate.py</code>.</p>
+  <p>{{ b('لسه مفيش تقييم. شغّل', 'No evaluation yet. Run') }} <code>python train.py</code> · <code>python evaluate.py</code> · <code>python model_report.py</code></p>
   {% else %}
   <div class="gate {{ 'pass' if m.crisis_test.PASS else 'fail' }}">
-    <b>Crisis recall on the crisis test set: {{ '%.0f'|format(m.crisis_test.recall*100) }}%</b>
-    ({{ m.crisis_test.n }} messages, never used for training) —
+    <b>{{ b('اكتشاف الأزمات في مجموعة اختبار الأزمات', 'Crisis recall on the crisis test set') }}: {{ '%.0f'|format(m.crisis_test.recall*100) }}%</b>
+    ({{ m.crisis_test.n }} {{ b('رسالة لم تُستخدم في التدريب', 'messages, never used for training') }}) —
     <b>{{ 'PASS' if m.crisis_test.PASS else 'FAIL' }}</b>
   </div>
 
+  {% if rep %}
+  <!-- ============ 1. what / does / how ============ -->
+  <h2>{{ b('1) إيه هو النموذج؟', '1) What is the model?') }}</h2>
+  <div class="two">
+    <div class="box">
+      <h3>{{ b('هو إيه؟', 'What it is') }}</h3>
+      <p>{{ b('مُصنِّف نصوص (Logistic Regression) من مكتبة scikit-learn. بيحوّل كل رسالة لأرقام بطريقة TF-IDF على الكلمات (1–2) وعلى حروف متتالية (2–5)، فبيستحمل اختلاف اللهجة والأخطاء الإملائية، وبيطلع احتمال لكل فئة من 5: حجز، خدمات، ضغط، أزمة، أخرى.',
+               'A text classifier (Logistic Regression, scikit-learn). Each message becomes numbers with TF-IDF over words (1–2) and character n-grams (2–5), so it tolerates dialect and typos, and outputs a probability for 5 classes: booking, services, stress, crisis, other.') }}</p>
+      <h3>{{ b('بيعمل إيه؟', 'What it does') }}</h3>
+      <p>{{ b('بيحدد نوع طلب الطالب عشان المساعد يرد برد معتمد، وهو الطبقة التانية في فحص الأزمات. مش بيكتب كلام حر ومش بيشخّص.',
+               'It identifies the type of request so the assistant can give an approved reply, and acts as layer 2 of the crisis check. It writes no free text and gives no diagnosis.') }}</p>
+    </div>
+    <div class="box">
+      <h3>{{ b('بيصنّف إزاي؟', 'How it classifies') }}</h3>
+      <ol>
+        <li>{{ b('الطبقة 1: قائمة كلمات', 'Layer 1: keyword list') }} ({{ rep.sensitivity.keyword_count }}) — {{ b('أي تطابق = أزمة.', 'any hit = crisis.') }}</li>
+        <li>{{ b('الطبقة 2: النموذج — لو احتمال الأزمة ≥', 'Layer 2: the model — if P(crisis) ≥') }} <b>{{ m.threshold }}</b> = {{ b('أزمة.', 'crisis.') }}</li>
+        <li>{{ b('غير كده: أعلى فئة احتمالًا. ولو الثقة أقل من 0.40 بيعرض القايمة بدل التخمين.', 'Otherwise: the most probable class; below 0.40 confidence it shows the menu instead of guessing.') }}</li>
+      </ol>
+      <p class="muted">{{ b('العتبة منخفضة عن قصد: ضياع أزمة أخطر بكتير من إنذار كاذب.', 'The threshold is deliberately low: a missed crisis costs far more than a false alarm.') }}</p>
+    </div>
+  </div>
+
+  <!-- ============ 2. training data ============ -->
+  <h2>{{ b('2) بيانات التدريب', '2) Training data') }}</h2>
   <div class="kpis">
-    <div class="kpi"><small>Selected model</small><b style="font-size:1.1rem">{{ m.model }}</b><span>crisis threshold {{ m.threshold }}</span></div>
-    <div class="kpi"><small>Hold-out accuracy</small><b>{{ '%.1f'|format(m.holdout.accuracy_two_layer*100) }}%</b><span>two-layer system, n={{ m.holdout.n_test }}</span></div>
-    <div class="kpi"><small>Macro F1</small><b>{{ m.holdout.macro_f1 }}</b><span>5 classes</span></div>
-    <div class="kpi alert"><small>False-alarm rate</small><b>{{ '%.1f'|format(m.false_alarms.holdout_non_crisis_rate*100) }}%</b><span>hold-out non-crisis · {{ '%.1f'|format(m.false_alarms.false_alarm_set_rate*100) }}% on hard set</span></div>
-    <div class="kpi"><small>Trick tests caught</small><b>{{ '%.0f'|format(m.trick_tests.recall*100) }}%</b><span>{{ m.trick_tests.n }} indirect messages</span></div>
+    <div class="kpi"><small>{{ b('إجمالي رسائل التدريب', 'Training messages') }}</small><b>{{ rep.n_total }}</b><span>{{ b('كلها مسودات فريق بانتظار اعتماد الوحدة', 'all team drafts pending unit review') }}</span></div>
+    <div class="kpi"><small>{{ b('عربي / إنجليزي', 'Arabic / English') }}</small><b>{{ rep.data.arabic }} / {{ rep.data.english }}</b><span>{{ b('رسائل مختلفة', 'distinct texts') }}: {{ rep.data.unique_texts }}</span></div>
+    <div class="kpi"><small>{{ b('مجموعات اختبار منفصلة', 'Separate test sets') }}</small><b>{{ rep.data.extra_sets.crisis_test + rep.data.extra_sets.trick_tests + rep.data.extra_sets.false_alarm_test }}</b><span>{{ b('أزمات', 'crisis') }} {{ rep.data.extra_sets.crisis_test }} · {{ b('غير مباشرة', 'indirect') }} {{ rep.data.extra_sets.trick_tests }} · {{ b('إنذار كاذب', 'false-alarm') }} {{ rep.data.extra_sets.false_alarm_test }}</span></div>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>{{ b('الفئة', 'class') }}</th><th>{{ b('العدد', 'n') }}</th><th>%</th><th>{{ b('تحتوي على', 'contains') }}</th><th>{{ b('أكتر كلمات', 'common words') }}</th><th>{{ b('أمثلة', 'examples') }}</th></tr></thead>
+    <tbody>{% for c in rep.data.classes %}
+      <tr><td><b>{{ c.label }}</b></td><td>{{ c.n }}</td><td>{{ '%.0f'|format(c.share*100) }}%</td>
+        <td>{{ b(c.desc_ar, c.desc_en) }}</td><td dir="auto">{{ c.common_words|join(' · ') }}</td>
+        <td dir="auto">{% for e in c.examples[:3] %}«{{ e }}»{% if not loop.last %}<br>{% endif %}{% endfor %}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  <h3>{{ b('الكلمات اللي النموذج بيعتمد عليها لكل فئة', 'Words the model relies on, per class') }}</h3>
+  <div class="table-wrap"><table><tbody>
+    {% for k, ws in rep.top_words.items() %}<tr><td><b>{{ k }}</b></td><td dir="auto">{{ ws|join(' · ') }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% endif %}
+
+  <!-- ============ 3. results ============ -->
+  <h2>{{ b('3) النتائج', '3) Results') }}</h2>
+  <div class="kpis">
+    <div class="kpi"><small>{{ b('النموذج المختار', 'Selected model') }}</small><b style="font-size:1.1rem">{{ m.model }}</b><span>{{ b('عتبة الأزمة', 'crisis threshold') }} {{ m.threshold }}</span></div>
+    <div class="kpi"><small>{{ b('دقة الاختبار', 'Hold-out accuracy') }}</small><b>{{ '%.1f'|format(m.holdout.accuracy_two_layer*100) }}%</b><span>{{ b('النظام بطبقتين', 'two-layer system') }}, n={{ m.holdout.n_test }}</span></div>
+    <div class="kpi"><small>Macro F1</small><b>{{ m.holdout.macro_f1 }}</b><span>{{ b('5 فئات', '5 classes') }}</span></div>
+    <div class="kpi alert"><small>{{ b('الإنذارات الكاذبة', 'False-alarm rate') }}</small><b>{{ '%.1f'|format(m.false_alarms.holdout_non_crisis_rate*100) }}%</b><span>{{ '%.1f'|format(m.false_alarms.false_alarm_set_rate*100) }}% {{ b('على المجموعة الصعبة', 'on hard set') }}</span></div>
+    <div class="kpi"><small>{{ b('رسائل غير مباشرة اتكشفت', 'Indirect messages caught') }}</small><b>{{ '%.0f'|format(m.trick_tests.recall*100) }}%</b><span>{{ m.trick_tests.n }}</span></div>
   </div>
 
   <div class="two">
     <div class="box">
-      <h2>Confusion matrix (hold-out 25%)</h2>
+      <h3>{{ b('مصفوفة الالتباس (Confusion matrix) – اختبار 25%', 'Confusion matrix – hold-out 25%') }}</h3>
       <img src="{{ url_for('staff_confusion') }}" alt="Confusion matrix">
+      <p class="muted">{{ b('الصفوف = الفئة الحقيقية، الأعمدة = توقّع النظام. القطر = الصح، وأي رقم خارجه خطأ.',
+                            'Rows = true class, columns = what the system predicted. The diagonal is correct; any number off the diagonal is a mistake.') }}</p>
+      {% if rep %}<p><b>{{ b('أكتر التباسات:', 'Most frequent confusions:') }}</b>
+        {% for p in rep.confused_pairs %}{{ p.true }}→{{ p.predicted }} ({{ p.n }}){% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
     </div>
     <div class="box">
-      <h2>Per-class metrics</h2>
+      <h3>{{ b('مقاييس كل فئة', 'Per-class metrics') }}</h3>
       <table>
         <thead><tr><th>class</th><th>precision</th><th>recall</th><th>F1</th><th>n</th></tr></thead>
         <tbody>{% for c, r in m.holdout.per_class.items() %}
           <tr><td>{{ c }}</td><td>{{ r.precision }}</td><td>{{ r.recall }}</td><td>{{ r['f1-score'] }}</td><td>{{ r.support|int }}</td></tr>
         {% endfor %}</tbody>
       </table>
-      <h2>Crisis test – caught by layer</h2>
+      <p class="muted">{{ b('precision = من اللي قلنا عليه فئة كذا، كام صح. recall = من اللي فعلًا من الفئة دي، كام لقينا.',
+                            'precision = of what we called this class, how many were right. recall = of the real members of this class, how many we found.') }}</p>
+      <h3>{{ b('اكتشاف الأزمات حسب الطبقة', 'Crisis test – caught by layer') }}</h3>
       <table><tbody>
-        <tr><td>keyword layer alone</td><td>{{ '%.0f'|format(m.crisis_test.keyword_layer_alone_recall*100) }}%</td></tr>
-        <tr><td>model layer alone</td><td>{{ '%.0f'|format(m.crisis_test.model_layer_alone_recall*100) }}%</td></tr>
-        <tr><td><b>two layers (OR)</b></td><td><b>{{ '%.0f'|format(m.crisis_test.recall*100) }}%</b></td></tr>
+        <tr><td>{{ b('قائمة الكلمات لوحدها', 'keyword layer alone') }}</td><td>{{ '%.0f'|format(m.crisis_test.keyword_layer_alone_recall*100) }}%</td></tr>
+        <tr><td>{{ b('النموذج لوحده', 'model layer alone') }}</td><td>{{ '%.0f'|format(m.crisis_test.model_layer_alone_recall*100) }}%</td></tr>
+        <tr><td><b>{{ b('الطبقتين معًا (OR)', 'two layers (OR)') }}</b></td><td><b>{{ '%.0f'|format(m.crisis_test.recall*100) }}%</b></td></tr>
       </tbody></table>
     </div>
   </div>
 
-  <h2>Model comparison (5-fold cross-validation)</h2>
-  <table>
+  {% if rep %}
+  <h3>{{ b('أمثلة على أخطاء اختبار الـ 25%', 'Examples of hold-out mistakes') }}</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>{{ b('الرسالة', 'message') }}</th><th>{{ b('الحقيقي', 'true') }}</th><th>{{ b('توقّع', 'predicted') }}</th><th>P(crisis)</th></tr></thead>
+    <tbody>{% for e in rep.errors %}<tr><td dir="auto">{{ e.text }}</td><td>{{ e.true }}</td><td>{{ e.predicted }}</td><td>{{ e.p_crisis }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+
+  <!-- ============ 4. sensitivity ============ -->
+  <h2>{{ b('4) الحساسية (Sensitivity)', '4) Sensitivity') }}</h2>
+  <p>{{ b('الحساسية = قدرة النظام على اكتشاف الأزمات (recall). كل ما نخفض العتبة بنكتشف أكتر لكن بنزوّد الإنذارات الكاذبة. الجدول ده للنموذج وحده (5-fold CV)، والنظام الفعلي بيضيف قائمة الكلمات فوقه.',
+          'Sensitivity = how many real crises the system catches (recall). Lowering the threshold catches more but raises false alarms. The table is for the model alone (5-fold CV); the deployed system adds the keyword layer on top.') }}</p>
+  <div class="table-wrap"><table class="small-table">
+    <thead><tr><th>{{ b('العتبة', 'threshold') }}</th><th>{{ b('اكتشاف الأزمة', 'crisis recall') }}</th><th>{{ b('إنذار كاذب', 'false alarm') }}</th></tr></thead>
+    <tbody>{% for s in rep.sensitivity.sweep %}
+      <tr {% if s.threshold == 0.25 %}class="sel"{% endif %}><td>{{ s.threshold }}</td><td>{{ '%.0f'|format(s.crisis_recall*100) }}%</td><td>{{ '%.0f'|format(s.false_alarm*100) }}%</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  <p class="muted">{{ b('العتبة المستخدمة', 'Deployed threshold') }}: {{ rep.sensitivity.deployed_threshold }} (≈0.25).</p>
+
+  <!-- ============ 5. improve ============ -->
+  <h2>{{ b('5) إزاي نرفع الدقة؟', '5) How to raise accuracy') }}</h2>
+  <div class="two">
+    <div class="box">
+      <h3>{{ b('منحنى التعلّم: هل زيادة البيانات بتفرق؟', 'Learning curve: does more data help?') }}</h3>
+      {% for s in rep.learning_curve %}
+      <div class="lc"><span>{{ s.n_train }}</span><i style="width:{{ (s.macro_f1*100)|round|int }}%"></i><b>{{ s.macro_f1 }}</b></div>
+      {% endfor %}
+      <p class="muted">{{ b('الدقة لسه بتطلع بوضوح مع كل رسائل زيادة — يعني أهم خطوة هي بيانات أكتر وأحسن.', 'The score is still climbing clearly with every extra message — so more, better data is the single most useful step.') }}</p>
+    </div>
+    <div class="box"><ol>{% for x in plan %}<li>{{ x }}</li>{% endfor %}</ol></div>
+  </div>
+  {% endif %}
+
+  <h2>{{ b('مقارنة النماذج (5-fold CV)', 'Model comparison (5-fold cross-validation)') }}</h2>
+  <div class="table-wrap"><table>
     <thead><tr><th>model</th><th>accuracy</th><th>macro F1</th><th>threshold</th><th>crisis recall (2 layers)</th><th>false alarms</th></tr></thead>
     <tbody>{% for k, r in sel.candidates.items() %}
       <tr {% if k == sel.selected %}class="sel"{% endif %}><td>{{ k }}{% if k == sel.selected %} ✓{% endif %}</td>
         <td>{{ '%.3f'|format(r.cv_accuracy) }}</td><td>{{ '%.3f'|format(r.cv_macro_f1) }}</td><td>{{ r.threshold }}</td>
         <td>{{ '%.0f'|format(r.cv_crisis_recall_two_layer*100) }}%</td><td>{{ '%.1f'|format(r.cv_false_alarm_rate_two_layer*100) }}%</td></tr>
     {% endfor %}</tbody>
-  </table>
+  </table></div>
 
-  <h2>Robustness (perturbed messages)</h2>
-  <table>
-    <thead><tr><th>perturbation</th><th>crisis recall</th><th>hold-out accuracy</th></tr></thead>
+  <h2>{{ b('المتانة (رسائل متغيّرة)', 'Robustness (perturbed messages)') }}</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>{{ b('التغيير', 'perturbation') }}</th><th>{{ b('اكتشاف الأزمة', 'crisis recall') }}</th><th>{{ b('دقة الاختبار', 'hold-out accuracy') }}</th></tr></thead>
     <tbody>{% for k, r in m.robustness.items() %}
       <tr><td>{{ k }}</td><td>{{ '%.0f'|format(r.crisis_recall*100) }}%</td><td>{{ '%.3f'|format(r.holdout_accuracy) }}</td></tr>
     {% endfor %}</tbody>
-  </table>
+  </table></div>
 
-  <h2>"Trick" tests (indirect wording)</h2>
-  <table>
-    <thead><tr><th>message</th><th>caught</th><th>layer</th><th>P(crisis)</th></tr></thead>
+  <h2>{{ b('اختبارات «الخداع» (صياغة غير مباشرة)', '"Trick" tests (indirect wording)') }}</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>{{ b('الرسالة', 'message') }}</th><th>{{ b('اتكشفت', 'caught') }}</th><th>{{ b('الطبقة', 'layer') }}</th><th>P(crisis)</th></tr></thead>
     <tbody>{% for t in trick %}
       <tr class="{{ '' if t.flagged_crisis else 'miss' }}"><td dir="auto">{{ t.text }}</td><td>{{ '✅' if t.flagged_crisis else '❌' }}</td><td>{{ t.layer }}</td><td>{{ t.p_crisis }}</td></tr>
     {% endfor %}</tbody>
-  </table>
+  </table></div>
 
-  <h2>Messages wrongly flagged as crisis (hard false-alarm set)</h2>
+  <h2>{{ b('رسائل اتصنفت أزمة بالغلط (مجموعة الإنذار الكاذب الصعبة)', 'Messages wrongly flagged as crisis (hard false-alarm set)') }}</h2>
   <ul>{% for t in m.false_alarms.false_alarm_set_flagged %}<li dir="auto">{{ t }}</li>{% endfor %}</ul>
   {% endif %}
 </section>

@@ -26,6 +26,7 @@ from werkzeug.security import check_password_hash
 
 import config
 from core import content
+from core.i18n import DEFAULT as UI_DEFAULT, LANGS as UI_LANGS, split as t_split, tr
 from core.excel_db import (BOOKING_STATUSES, log_to_excel, new_booking_id,
                            read_sheet)
 from core.model import Assistant
@@ -56,6 +57,32 @@ def check_csrf():
 
 app.jinja_env.globals.update(csrf_token=csrf_token, UNIT=config.UNIT,
                              HOTLINE=config.NATIONAL_HOTLINE)
+
+
+def ui_lang():
+    lang = session.get("ui_lang", UI_DEFAULT)
+    return lang if lang in UI_LANGS else UI_DEFAULT
+
+
+@app.context_processor
+def inject_i18n():
+    lang = ui_lang()
+    return {"L": lang, "DIR": "rtl" if lang == "ar" else "ltr",
+            "t": lambda key: tr(key, lang),
+            "ts": lambda key, n=None: t_split(key, lang, n),
+            "b": lambda ar, en: ar if lang == "ar" else en,
+            "pick": lambda d: d.get(lang) if isinstance(d, dict) else d}
+
+
+@app.route("/lang/<code>")
+def set_lang(code):
+    if code in UI_LANGS:
+        session["ui_lang"] = code
+        session["lang"] = code
+    nxt = request.args.get("next", "")
+    if not nxt.startswith("/") or nxt.startswith("//"):
+        nxt = url_for("index")
+    return redirect(nxt)
 
 
 def staff_required(view):
@@ -96,7 +123,7 @@ def crisis_payload(lang):
 
 
 # ------------------------------------------------------------------ visits
-PUBLIC_PAGES = {"index", "chat", "awareness", "awareness_article", "privacy", "talk"}
+PUBLIC_PAGES = {"index", "chat", "awareness", "awareness_article", "privacy", "contact"}
 
 
 @app.after_request
@@ -122,7 +149,8 @@ def chat():
 
 @app.route("/awareness")
 def awareness():
-    return render_template("awareness.html", articles=content.AWARENESS)
+    return render_template("awareness.html", articles=content.AWARENESS,
+                           categories=content.AWARENESS_CATEGORIES)
 
 
 @app.route("/awareness/<slug>")
@@ -130,7 +158,8 @@ def awareness_article(slug):
     art = content.awareness_by_slug(slug)
     if not art:
         abort(404)
-    return render_template("article.html", a=art)
+    related = [x for x in content.AWARENESS if x["slug"] in art.get("related", [])]
+    return render_template("article.html", a=art, related=related)
 
 
 @app.route("/privacy")
@@ -138,9 +167,15 @@ def privacy():
     return render_template("privacy.html")
 
 
+@app.route("/contact")
+def contact():
+    return render_template("contact.html", contacts=content.CRISIS_CONTACTS)
+
+
 @app.route("/talk-to-a-person")
 def talk():
-    return render_template("talk.html", contacts=content.CRISIS_CONTACTS)
+    """Old address kept so earlier links keep working."""
+    return redirect(url_for("contact"), code=301)
 
 
 # ------------------------------------------------------------------ chat API
@@ -153,7 +188,7 @@ def api_chat():
     body = request.get_json(silent=True) or {}
     action = (body.get("action") or "").strip()
     message = (body.get("message") or "").strip()[:1000]
-    lang = detect_language(message) if message else session.get("lang", "ar")
+    lang = detect_language(message) if message else session.get("lang", ui_lang())
     session["lang"] = lang
 
     # 1) quick-action buttons
@@ -364,7 +399,10 @@ def staff_evaluation():
     trick_p = os.path.join(config.REPORTS_DIR, "trick_results.csv")
     trick = pd.read_csv(trick_p, encoding="utf-8-sig").fillna("").to_dict("records") if os.path.exists(trick_p) else []
     return render_template("staff/evaluation.html", m=load("metrics.json"),
-                           sel=load("model_selection.json"), trick=trick)
+                           sel=load("model_selection.json"), trick=trick,
+                           rep=load("model_report.json"),
+                           plan=__import__("model_report").PLAN_AR if ui_lang() == "ar"
+                           else __import__("model_report").PLAN_EN)
 
 
 @app.route("/staff/try", methods=["GET", "POST"])

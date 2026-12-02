@@ -1,31 +1,57 @@
 {% extends "base.html" %}
 {% block content %}
-<section class="hero">
-  <div class="hero-text">
-    <p class="eyebrow">متاح 24 ساعة · مجاني · سري</p>
-    <h1>مساحة آمنة تسأل فيها <span>من غير ما تقول اسمك</span></h1>
-    <p class="lead">أنا <b>مساعد آلي</b> تابع لوحدة الإرشاد النفسي والتوجيه بالكلية. أقدر أعرّفك بخدمات الوحدة،
-      وأحجزلك جلسة مع أخصائي، وأوريك مقالات توعية كتبها أخصائيين الوحدة.</p>
-    <p class="note">⚠️ أنا برنامج كمبيوتر، مش معالج: مش بقدّم تشخيص ولا نصايح علاج. لو حاسس إنك في خطر دلوقتي، استخدم الأرقام في الشريط الأحمر فوق.</p>
+<section class="hero2">
+  <div class="hero2-text">
+    <p class="eyebrow">{{ t('home.eyebrow') }}</p>
+    <h1>{{ t('home.title')|safe }}</h1>
+    <p class="lead">{{ t('home.lead') }}</p>
     <div class="cta">
-      <a class="btn primary" href="{{ url_for('chat') }}">ابدأ المحادثة</a>
-      <a class="btn ghost" href="{{ url_for('awareness') }}">اقرأ مقالات التوعية</a>
+      <a class="btn primary" href="{{ url_for('chat') }}">{{ t('home.cta.chat') }}</a>
+      <a class="btn ghost" href="{{ url_for('awareness') }}">{{ t('nav.awareness') }}</a>
     </div>
+    <ul class="pills" aria-hidden="true">
+      <li>{{ t('home.pill1') }}</li><li>{{ t('home.pill2') }}</li><li>{{ t('home.pill3') }}</li>
+    </ul>
   </div>
-  <div class="hero-cards" aria-hidden="true">
-    <div class="mini"><span>📅</span><b>احجز جلسة</b><small>تختار اليوم والوقت وطريقة التواصل</small></div>
-    <div class="mini"><span>🔒</span><b>من غير اسم</b><small>المحادثة نفسها مش بتتحفظ</small></div>
-    <div class="mini"><span>📚</span><b>توعية</b><small>ضغط الامتحانات، النوم، تنظيم الوقت</small></div>
+  <aside class="hero2-panel" aria-label="{{ t('home.panel.title') }}">
+    <h2>{{ t('home.panel.title') }}</h2>
+    {% set links = [url_for('chat'), url_for('chat'), url_for('awareness')] %}
+    {% for i in (1,2,3) %}{% set p = ts('home.panel.' ~ i, 3) %}
+    <a class="action" href="{{ links[i-1] }}">
+      <span class="ai" aria-hidden="true">{{ p[0] }}</span>
+      <span><b>{{ p[1] }}</b><small>{{ p[2] }}</small></span>
+      <span class="arr" aria-hidden="true">{{ '←' if L == 'ar' else '→' }}</span>
+    </a>
+    {% endfor %}
+  </aside>
+</section>
+
+<p class="home-note note">{{ t('home.note') }}</p>
+
+<section class="band">
+  <h2>{{ t('home.trust.title') }}</h2>
+  <div class="trio">
+    {% for i in (1,2,3) %}{% set p = ts('home.trust.' ~ i, 3) %}
+    <div class="tile"><span class="ti" aria-hidden="true">{{ p[0] }}</span><h3>{{ p[1] }}</h3><p>{{ p[2] }}</p></div>
+    {% endfor %}
   </div>
 </section>
 
-<section class="steps" aria-label="إزاي بيشتغل">
-  <h2>إزاي بيشتغل</h2>
-  <ol>
-    <li><b>اختار أو اكتب</b> – اضغط على زرار من القائمة أو اكتب بكلامك العادي.</li>
-    <li><b>فحص أمان أولًا</b> – كل رسالة بتتفحص الأول؛ لو فيها إشارة لخطر بيظهرلك أرقام ناس حقيقيين فورًا.</li>
-    <li><b>رد معتمد</b> – الردود مكتوبة من أخصائيين الوحدة، أو يفتحلك فورم الحجز.</li>
-    <li><b>الوحدة تتواصل معاك</b> – بالطريقة اللي إنت اخترتها عشان تأكد الميعاد.</li>
+<section class="band">
+  <h2>{{ t('home.how.title') }}</h2>
+  <ol class="timeline">
+    {% for i in (1,2,3,4) %}{% set p = t('home.how.' ~ i).split('|') %}
+    <li><b>{{ p[0] }}</b><span>{{ p[1] }}</span></li>
+    {% endfor %}
   </ol>
+</section>
+
+<section class="band narrow-band">
+  <h2>{{ t('home.faq.title') }}</h2>
+  {% for i in (1,2,3) %}{% set p = t('home.faq.' ~ i).split('|') %}
+  <details><summary>{{ p[0] }}</summary><p>{{ p[1] }}</p></details>
+  {% endfor %}
+  <p class="center"><a class="btn primary" href="{{ url_for('chat') }}">{{ t('home.cta.book') }}</a>
+     <a class="btn ghost" href="{{ url_for('contact') }}">{{ t('nav.contact') }}</a></p>
 </section>
 {% endblock %}

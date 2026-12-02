@@ -1,51 +1,67 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="{{ L }}" dir="{{ DIR }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="{{ csrf_token() }}">
-  <title>{% block title %}مساعد وحدة الإرشاد{% endblock %}</title>
+  <meta name="color-scheme" content="light dark">
+  <title>{% block title %}{{ t('site.name') }}{% endblock %}</title>
+  <script>
+    /* set the theme before first paint (no flash) */
+    (function () {
+      try {
+        var s = localStorage.getItem("theme");
+        if (!s) s = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", s);
+      } catch (e) { document.documentElement.setAttribute("data-theme", "light"); }
+    })();
+  </script>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-<a class="skip" href="#main">تخطي إلى المحتوى</a>
+<a class="skip" href="#main">{{ t('skip') }}</a>
 
 <!-- Emergency banner: on EVERY page -->
-<div class="emergency" role="region" aria-label="أرقام الطوارئ / Emergency contacts">
+<div class="emergency" role="region" aria-label="{{ t('em.aria') }}">
   <span class="em-icon" aria-hidden="true">⚠️</span>
-  <span>محتاج مساعدة دلوقتي؟</span>
-  <a href="tel:{{ HOTLINE }}">الخط الساخن <b>{{ HOTLINE }}</b></a>
+  <span>{{ t('em.need') }}</span>
+  <a href="tel:{{ HOTLINE }}">{{ t('em.hotline') }} <b>{{ HOTLINE }}</b></a>
   <span class="sep" aria-hidden="true">|</span>
-  <a href="tel:{{ UNIT.phone }}">الوحدة <b dir="ltr">{{ UNIT.phone }}</b></a>
+  <a href="tel:{{ UNIT.phone }}">{{ t('em.unit') }} <b dir="ltr">{{ UNIT.phone }}</b></a>
   <span class="sep" aria-hidden="true">|</span>
-  <a class="talk" href="{{ url_for('talk') }}">كلّم إنسان<span class="en"> · Talk to a person</span></a>
+  <a class="talk" href="{{ url_for('contact') }}">{{ t('em.contact') }}</a>
 </div>
 
 <header class="topbar">
   <a class="brand" href="{{ url_for('index') }}">
     <span class="logo" aria-hidden="true">💬</span>
-    <span><b>مساعد وحدة الإرشاد</b><small>{{ UNIT.name_en }}</small></span>
+    <span><b>{{ t('site.name') }}</b><small>{{ UNIT.name_en if L == 'en' else UNIT.name_ar }}</small></span>
   </a>
-  <nav aria-label="القائمة الرئيسية">
-    <a href="{{ url_for('chat') }}">المحادثة</a>
-    <a href="{{ url_for('awareness') }}">توعية</a>
-    <a href="{{ url_for('privacy') }}">الخصوصية</a>
-    {% if session.get('staff') %}<a href="{{ url_for('staff_dashboard') }}">لوحة الموظفين</a>{% endif %}
+  <nav aria-label="{{ t('nav.aria') }}">
+    <a href="{{ url_for('chat') }}">{{ t('nav.chat') }}</a>
+    <a href="{{ url_for('awareness') }}">{{ t('nav.awareness') }}</a>
+    <a href="{{ url_for('privacy') }}">{{ t('nav.privacy') }}</a>
+    <a href="{{ url_for('contact') }}">{{ t('nav.contact') }}</a>
+    {% if session.get('staff') %}<a href="{{ url_for('staff_dashboard') }}">{{ t('nav.staff') }}</a>{% endif %}
   </nav>
-  <div class="a11y" role="group" aria-label="إعدادات العرض">
-    <button type="button" data-a11y="font-up" title="تكبير الخط" aria-label="تكبير الخط">A+</button>
-    <button type="button" data-a11y="font-down" title="تصغير الخط" aria-label="تصغير الخط">A−</button>
-    <button type="button" data-a11y="contrast" title="تباين عالي" aria-label="تباين عالي">تباين</button>
+  <div class="toggles" role="group">
+    <a class="tg" href="{{ url_for('set_lang', code='en' if L == 'ar' else 'ar', next=request.full_path.rstrip('?')) }}"
+       title="{{ t('toggle.lang.title') }}" lang="{{ 'en' if L == 'ar' else 'ar' }}">🌐 {{ t('toggle.lang') }}</a>
+    <button type="button" class="tg" id="theme-toggle" title="{{ t('toggle.theme.title') }}" aria-label="{{ t('toggle.theme.title') }}">
+      <span class="ico-light" aria-hidden="true">☀️</span><span class="ico-dark" aria-hidden="true">🌙</span>
+    </button>
   </div>
 </header>
 
 <main id="main">{% block content %}{% endblock %}</main>
 
 <footer class="foot">
-  هذا مساعد آلي (برنامج كمبيوتر) وليس بديلًا عن الأخصائي. لا يقدّم تشخيصًا أو علاجًا. ·
-  <a href="{{ url_for('privacy') }}">بيان الخصوصية</a> ·
-  <a href="{{ url_for('staff_login') }}">دخول الموظفين</a>
+  {{ t('foot.disclaimer') }} ·
+  <a href="{{ url_for('privacy') }}">{{ t('foot.privacy') }}</a> ·
+  <a href="{{ url_for('contact') }}">{{ t('nav.contact') }}</a> ·
+  <a href="{{ url_for('staff_login') }}">{{ t('foot.staff') }}</a>
 </footer>
+<script>window.UI_LANG = "{{ L }}";</script>
 <script src="{{ url_for('static', filename='a11y.js') }}"></script>
 {% block scripts %}{% endblock %}
 </body>

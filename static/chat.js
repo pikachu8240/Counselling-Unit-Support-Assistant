@@ -8,7 +8,7 @@
   const booking = document.getElementById("booking");
   const crisis = document.getElementById("crisis");
   const bookingErr = document.getElementById("booking-error");
-  let lang = "ar";
+  let lang = window.UI_LANG || "ar";
 
   const T = {
     ar: { typing: "المساعد بيكتب…", helpful: "الرد ده مفيد؟", yes: "نعم", no: "لا", thanks: "شكرًا على رأيك 🙏",

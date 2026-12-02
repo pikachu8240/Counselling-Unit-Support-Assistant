@@ -1,5 +1,5 @@
 {% extends "base.html" %}
 {% block content %}
 <section class="page"><h1>{{ title }}</h1><p>{{ text }}</p>
-<a class="btn primary" href="{{ url_for('index') }}">الصفحة الرئيسية</a></section>
+<a class="btn primary" href="{{ url_for('index') }}">{{ t('err.home') }}</a></section>
 {% endblock %}

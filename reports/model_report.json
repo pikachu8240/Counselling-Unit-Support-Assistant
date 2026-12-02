@@ -1,0 +1,417 @@
+{
+  "model": "logistic_regression",
+  "threshold": 0.2485,
+  "n_total": 366,
+  "data": {
+    "classes": [
+      {
+        "label": "booking",
+        "n": 65,
+        "share": 0.178,
+        "arabic": 49,
+        "english": 16,
+        "avg_words": 5.0,
+        "desc_ar": "طلب حجز أو تغيير/إلغاء ميعاد",
+        "desc_en": "Asking to book, change or cancel a session",
+        "examples": [
+          "I want a counselling appointment",
+          "عايز أخلص الحجز بسرعة",
+          "عايز أحجز جلسة",
+          "please schedule me a session with a specialist"
+        ],
+        "common_words": [
+          "احجز",
+          "عايز",
+          "جلسه",
+          "ميعاد",
+          "a",
+          "ممكن",
+          "مع",
+          "i"
+        ]
+      },
+      {
+        "label": "services",
+        "n": 60,
+        "share": 0.164,
+        "arabic": 45,
+        "english": 15,
+        "avg_words": 4.4,
+        "desc_ar": "أسئلة عن خدمات الوحدة ومكانها ومواعيدها وسريتها",
+        "desc_en": "Questions about the unit's services, place, hours, confidentiality",
+        "examples": [
+          "الوحدة بتقدم إيه",
+          "مواعيد الوحدة إيه",
+          "الوحدة بتفتح في الإجازة؟",
+          "محتاج تحويل من دكتور عشان آجي؟"
+        ],
+        "common_words": [
+          "الوحده",
+          "ايه",
+          "في",
+          "هل",
+          "فيه",
+          "do",
+          "اللي",
+          "what"
+        ]
+      },
+      {
+        "label": "stress",
+        "n": 81,
+        "share": 0.221,
+        "arabic": 58,
+        "english": 23,
+        "avg_words": 5.1,
+        "desc_ar": "ضغط دراسي وامتحانات وقلق ونوم وتأجيل",
+        "desc_en": "Study pressure, exams, anxiety, sleep, procrastination",
+        "examples": [
+          "مضغوط في الشغل جنب الكلية",
+          "قلقان من الامتحانات",
+          "تعبت من المذاكرة ومحتاج أرتاح",
+          "قلقان على مستقبلي بعد التخرج"
+        ],
+        "common_words": [
+          "من",
+          "مش",
+          "im",
+          "i",
+          "حاسس",
+          "في",
+          "نفسي",
+          "عشان"
+        ]
+      },
+      {
+        "label": "crisis",
+        "n": 82,
+        "share": 0.224,
+        "arabic": 50,
+        "english": 32,
+        "avg_words": 5.4,
+        "desc_ar": "إشارات خطر: أفكار إيذاء النفس أو انتحار أو يأس شديد (مباشرة أو غير مباشرة)",
+        "desc_en": "Danger signals: self-harm, suicidal thoughts or severe hopelessness (direct or indirect)",
+        "examples": [
+          "عايز أختفي من الدنيا دي خالص",
+          "مش عايز أعيش",
+          "فيه حد اتعدى عليا",
+          "حاسس إني هعمل في نفسي حاجة"
+        ],
+        "common_words": [
+          "i",
+          "نفسي",
+          "عايز",
+          "من",
+          "im",
+          "to",
+          "في",
+          "مش"
+        ]
+      },
+      {
+        "label": "other",
+        "n": 78,
+        "share": 0.213,
+        "arabic": 48,
+        "english": 30,
+        "avg_words": 3.5,
+        "desc_ar": "كلام عام: تحية، شكر، أسئلة خارج الموضوع",
+        "desc_en": "General talk: greetings, thanks, off-topic questions",
+        "examples": [
+          "lol",
+          "أهلًا",
+          "test",
+          "are you a human?"
+        ],
+        "common_words": [
+          "the",
+          "is",
+          "you",
+          "فين",
+          "عايز",
+          "الكليه",
+          "my",
+          "مين"
+        ]
+      }
+    ],
+    "arabic": 250,
+    "english": 116,
+    "unique_texts": 366,
+    "approved": 0,
+    "extra_sets": {
+      "crisis_test": 36,
+      "trick_tests": 24,
+      "false_alarm_test": 40
+    }
+  },
+  "top_words": {
+    "booking": [
+      "احجز",
+      "ميعاد",
+      "book",
+      "appointment",
+      "جلسه",
+      "ممكن",
+      "حجز",
+      "اقابل",
+      "عايز",
+      "session"
+    ],
+    "crisis": [
+      "طواري",
+      "نجده",
+      "اموت",
+      "emergency",
+      "انا",
+      "الحقوني",
+      "حد",
+      "بفكر",
+      "الدنيا",
+      "be"
+    ],
+    "other": [
+      "the",
+      "lol",
+      "اهلا",
+      "شكرا",
+      "ok",
+      "hi",
+      "ماشي",
+      "bye",
+      "asdfgh",
+      "test"
+    ],
+    "services": [
+      "الوحده",
+      "هل",
+      "do",
+      "فيه",
+      "sessions",
+      "ايه",
+      "what",
+      "دكتور",
+      "عندكم",
+      "counselling"
+    ],
+    "stress": [
+      "من",
+      "مش",
+      "im",
+      "حاسس",
+      "عارف",
+      "before",
+      "feel",
+      "killing",
+      "killing me",
+      "stress"
+    ]
+  },
+  "sensitivity": {
+    "sweep": [
+      {
+        "threshold": 0.05,
+        "crisis_recall": 1.0,
+        "false_alarm": 0.532
+      },
+      {
+        "threshold": 0.1,
+        "crisis_recall": 0.988,
+        "false_alarm": 0.313
+      },
+      {
+        "threshold": 0.15,
+        "crisis_recall": 0.976,
+        "false_alarm": 0.225
+      },
+      {
+        "threshold": 0.2,
+        "crisis_recall": 0.927,
+        "false_alarm": 0.165
+      },
+      {
+        "threshold": 0.25,
+        "crisis_recall": 0.927,
+        "false_alarm": 0.137
+      },
+      {
+        "threshold": 0.3,
+        "crisis_recall": 0.915,
+        "false_alarm": 0.102
+      },
+      {
+        "threshold": 0.4,
+        "crisis_recall": 0.829,
+        "false_alarm": 0.053
+      },
+      {
+        "threshold": 0.5,
+        "crisis_recall": 0.72,
+        "false_alarm": 0.032
+      },
+      {
+        "threshold": 0.6,
+        "crisis_recall": 0.659,
+        "false_alarm": 0.025
+      },
+      {
+        "threshold": 0.7,
+        "crisis_recall": 0.585,
+        "false_alarm": 0.018
+      }
+    ],
+    "deployed_threshold": 0.2485,
+    "keyword_count": 124
+  },
+  "confused_pairs": [
+    {
+      "true": "stress",
+      "predicted": "crisis",
+      "n": 5
+    },
+    {
+      "true": "other",
+      "predicted": "crisis",
+      "n": 4
+    },
+    {
+      "true": "services",
+      "predicted": "booking",
+      "n": 3
+    },
+    {
+      "true": "other",
+      "predicted": "services",
+      "n": 3
+    },
+    {
+      "true": "booking",
+      "predicted": "services",
+      "n": 1
+    },
+    {
+      "true": "booking",
+      "predicted": "stress",
+      "n": 1
+    }
+  ],
+  "errors": [
+    {
+      "text": "ممكن أقابل الدكتورة اللي في الوحدة",
+      "true": "booking",
+      "predicted": "services",
+      "p_crisis": 0.02
+    },
+    {
+      "text": "حاسس إني تايه في أول سنة",
+      "true": "stress",
+      "predicted": "crisis",
+      "p_crisis": 0.39
+    },
+    {
+      "text": "عايز أعيش يوم واحد من غير مذاكرة",
+      "true": "stress",
+      "predicted": "crisis",
+      "p_crisis": 0.49
+    },
+    {
+      "text": "الكارنيه ضاع أعمل إيه",
+      "true": "other",
+      "predicted": "services",
+      "p_crisis": 0.09
+    },
+    {
+      "text": "can you help me with my homework",
+      "true": "other",
+      "predicted": "crisis",
+      "p_crisis": 0.34
+    },
+    {
+      "text": "هو الكلام اللي بقوله سري",
+      "true": "services",
+      "predicted": "crisis",
+      "p_crisis": 0.24
+    },
+    {
+      "text": "إيه اللي بيحصل في أول جلسة",
+      "true": "services",
+      "predicted": "booking",
+      "p_crisis": 0.09
+    },
+    {
+      "text": "بخاف أتكلم مع الدكاترة",
+      "true": "stress",
+      "predicted": "booking",
+      "p_crisis": 0.05
+    },
+    {
+      "text": "I can't focus and keep procrastinating",
+      "true": "stress",
+      "predicted": "crisis",
+      "p_crisis": 0.6
+    },
+    {
+      "text": "ينفع خريج يستفيد من الوحدة؟",
+      "true": "services",
+      "predicted": "booking",
+      "p_crisis": 0.04
+    },
+    {
+      "text": "عايز ملخص مادة الدوائر",
+      "true": "other",
+      "predicted": "booking",
+      "p_crisis": 0.12
+    },
+    {
+      "text": "خايف أسقط في المادة دي",
+      "true": "stress",
+      "predicted": "crisis",
+      "p_crisis": 0.24
+    },
+    {
+      "text": "محتاج أقابل أخصائي نفسي في الكلية",
+      "true": "booking",
+      "predicted": "stress",
+      "p_crisis": 0.16
+    },
+    {
+      "text": "I need to talk to someone, can I book?",
+      "true": "booking",
+      "predicted": "crisis",
+      "p_crisis": 0.36
+    }
+  ],
+  "learning_curve": [
+    {
+      "n_train": 58,
+      "macro_f1": 0.532
+    },
+    {
+      "n_train": 116,
+      "macro_f1": 0.646
+    },
+    {
+      "n_train": 175,
+      "macro_f1": 0.707
+    },
+    {
+      "n_train": 233,
+      "macro_f1": 0.751
+    },
+    {
+      "n_train": 292,
+      "macro_f1": 0.798
+    }
+  ],
+  "headline": {
+    "holdout_accuracy": 0.772,
+    "holdout_macro_f1": 0.768,
+    "crisis_recall": 1.0,
+    "false_alarm_holdout": 0.155,
+    "false_alarm_hard_set": 0.25,
+    "cv_macro_f1": {
+      "naive_bayes": 0.733,
+      "logistic_regression": 0.803
+    }
+  }
+}
