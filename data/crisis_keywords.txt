@@ -153,3 +153,17 @@ wont hear from me
 never hear from me
 من غير رجوع
 مش هرجع تاني
+
+# --- added after v4 large-model testing (miss found on the crisis test: model p=0.06) ---
+# NOTE: for specialist review. The crisis test set was used to diagnose this, so it is no longer a clean test for this phrase.
+الحياه مش مستاهله
+الدنيا مش مستاهله
+مش مستاهله اكمل
+life is not worth living
+not worth living
+مش هبقى موجود
+مش هكون موجود
+مش هبقي موجود
+مش هفضل موجود
+مش هكون هنا قريب
+i won't be around

@@ -1,45 +1,45 @@
 {% extends "base.html" %}
-{% block title %}لوحة الموظفين{% endblock %}
+{% block title %}{{ b('لوحة الموظفين', 'Staff dashboard') }}{% endblock %}
 {% block content %}
 <section class="page wide">
   <div class="staff-head">
-    <h1>لوحة موظفي الوحدة</h1>
+    <h1>{{ b('لوحة موظفي الوحدة', 'Unit staff dashboard') }}</h1>
     <div>
-      <a class="btn ghost small" href="{{ url_for('staff_try') }}">جرّب الذكاء الاصطناعي</a>
-      <a class="btn ghost small" href="{{ url_for('staff_evaluation') }}">تقييم النموذج</a>
-      <a class="btn ghost small" href="{{ url_for('staff_logout') }}">خروج</a>
+      <a class="btn ghost small" href="{{ url_for('staff_try') }}">{{ b('جرّب الذكاء الاصطناعي', 'AI test bench') }}</a>
+      <a class="btn ghost small" href="{{ url_for('staff_evaluation') }}">{{ b('تقييم النموذج', 'Model evaluation') }}</a>
+      <a class="btn ghost small" href="{{ url_for('staff_logout') }}">{{ b('خروج', 'Log out') }}</a>
     </div>
   </div>
 
   <div class="kpis">
-    <div class="kpi"><small>حجوزات جديدة</small><b>{{ kpi.bookings_new }}</b><span>من {{ kpi.bookings_total }} إجمالي</span></div>
-    <div class="kpi"><small>رسائل تم تصنيفها</small><b>{{ kpi.messages }}</b><span>أعداد فقط</span></div>
-    <div class="kpi alert"><small>تنبيهات أزمة</small><b>{{ kpi.crisis }}</b><span>ظهرت فيها أرقام الطوارئ</span></div>
-    <div class="kpi"><small>زيارات الصفحات</small><b>{{ kpi.visits }}</b><span>صفحة + تاريخ</span></div>
-    <div class="kpi"><small>ردود مفيدة</small><b>{{ kpi.helpful }}</b><span>من تقييمات الطلبة</span></div>
+    <div class="kpi"><small>{{ b('حجوزات جديدة', 'New bookings') }}</small><b>{{ kpi.bookings_new }}</b><span>{{ b('من', 'of') }} {{ kpi.bookings_total }} {{ b('إجمالي', 'total') }}</span></div>
+    <div class="kpi"><small>{{ b('رسائل تم تصنيفها', 'Messages classified') }}</small><b>{{ kpi.messages }}</b><span>{{ b('أعداد فقط', 'counts only') }}</span></div>
+    <div class="kpi alert"><small>{{ b('تنبيهات أزمة', 'Crisis alerts') }}</small><b>{{ kpi.crisis }}</b><span>{{ b('ظهرت فيها أرقام الطوارئ', 'emergency numbers shown') }}</span></div>
+    <div class="kpi"><small>{{ b('زيارات الصفحات', 'Page visits') }}</small><b>{{ kpi.visits }}</b><span>{{ b('صفحة + تاريخ', 'page + date only') }}</span></div>
+    <div class="kpi"><small>{{ b('ردود مفيدة', 'Helpful replies') }}</small><b>{{ kpi.helpful }}</b><span>{{ b('من تقييمات الطلبة', 'from student ratings') }}</span></div>
   </div>
 
-  <h2 id="bookings">الحجوزات</h2>
+  <h2 id="bookings">{{ b('الحجوزات', 'Bookings') }}</h2>
   {% if bookings %}
   <div class="table-wrap">
   <table>
-    <thead><tr><th>رقم الحجز</th><th>تاريخ الطلب</th><th>اليوم المفضل</th><th>الوقت</th><th>طريقة التواصل</th><th>وسيلة التواصل</th><th>الحالة</th></tr></thead>
+    <thead><tr><th>{{ b('رقم الحجز', 'Booking ID') }}</th><th>{{ b('تاريخ الطلب', 'Requested on') }}</th><th>{{ b('اليوم المفضل', 'Preferred day') }}</th><th>{{ b('الوقت', 'Time') }}</th><th>{{ b('طريقة التواصل', 'Contact method') }}</th><th>{{ b('وسيلة التواصل', 'Contact') }}</th><th>{{ b('الحالة', 'Status') }}</th></tr></thead>
     <tbody>
-    {% for b in bookings %}
-    <tr class="st-{{ b.status }}">
-      <td dir="ltr"><code>{{ b.booking_id }}</code></td>
-      <td dir="ltr">{{ b.created_at }}</td>
-      <td dir="ltr">{{ b.preferred_day }}</td>
-      <td dir="ltr">{{ b.preferred_time }}</td>
-      <td>{{ methods.get(b.contact_method, ('',''))[0] }}</td>
-      <td dir="ltr">{{ b.contact }}</td>
+    {% for bk in bookings %}
+    <tr class="st-{{ bk.status }}">
+      <td dir="ltr"><code>{{ bk.booking_id }}</code></td>
+      <td dir="ltr">{{ bk.created_at }}</td>
+      <td dir="ltr">{{ bk.preferred_day }}</td>
+      <td dir="ltr">{{ bk.preferred_time }}</td>
+      <td>{{ methods.get(bk.contact_method, ('',''))[0 if L == 'ar' else 1] }}</td>
+      <td dir="ltr">{{ bk.contact }}</td>
       <td>
-        <form method="post" action="{{ url_for('staff_booking_status', bid=b.booking_id) }}" class="inline">
+        <form method="post" action="{{ url_for('staff_booking_status', bid=bk.booking_id) }}" class="inline">
           <input type="hidden" name="csrf" value="{{ csrf_token() }}">
-          <select name="status" onchange="this.form.submit()" aria-label="حالة الحجز {{ b.booking_id }}">
-            {% for s in statuses %}<option value="{{ s }}" {% if s == b.status %}selected{% endif %}>{{ s }}</option>{% endfor %}
+          <select name="status" onchange="this.form.submit()" aria-label="{{ b('حالة الحجز', 'Booking status') }} {{ bk.booking_id }}">
+            {% for s in statuses %}<option value="{{ s }}" {% if s == bk.status %}selected{% endif %}>{{ s }}</option>{% endfor %}
           </select>
-          <noscript><button>حفظ</button></noscript>
+          <noscript><button>{{ b('حفظ', 'Save') }}</button></noscript>
         </form>
       </td>
     </tr>
@@ -47,22 +47,22 @@
     </tbody>
   </table>
   </div>
-  {% else %}<p class="muted">لا توجد حجوزات بعد.</p>{% endif %}
+  {% else %}<p class="muted">{{ b('لا توجد حجوزات بعد.', 'No bookings yet.') }}</p>{% endif %}
 
   <div class="two">
     <div class="box">
-      <h2>أنواع الرسائل (آخر 14 يوم)</h2>
-      <img src="{{ url_for('staff_chart', name='intents') }}" alt="رسم بياني لعدد الرسائل اليومي حسب النوع">
+      <h2>{{ b('أنواع الرسائل (آخر 14 يوم)', 'Message types (last 14 days)') }}</h2>
+      <img src="{{ url_for('staff_chart', name='intents') }}" alt="{{ b('رسم بياني لعدد الرسائل اليومي حسب النوع', 'Chart of daily messages by type') }}">
       <table class="small-table">
-        <thead><tr><th>النوع</th><th>الإجمالي</th></tr></thead>
+        <thead><tr><th>{{ b('النوع', 'Type') }}</th><th>{{ b('الإجمالي', 'Total') }}</th></tr></thead>
         <tbody>{% for k, v in totals.items() %}<tr><td>{{ k }}</td><td>{{ v }}</td></tr>{% endfor %}</tbody>
       </table>
     </div>
     <div class="box">
-      <h2>الزيارات حسب الصفحة</h2>
-      <img src="{{ url_for('staff_chart', name='visits') }}" alt="رسم بياني لعدد الزيارات لكل صفحة">
+      <h2>{{ b('الزيارات حسب الصفحة', 'Visits by page') }}</h2>
+      <img src="{{ url_for('staff_chart', name='visits') }}" alt="{{ b('رسم بياني لعدد الزيارات لكل صفحة', 'Chart of visits per page') }}">
     </div>
   </div>
-  <p class="muted">كل البيانات من ملف <code>bookings.xlsx</code> على جهاز الوحدة. لا توجد أسماء ولا نصوص محادثات.</p>
+  <p class="muted">{{ b('كل البيانات من ملف', 'All data comes from') }} <code>bookings.xlsx</code> {{ b('على جهاز الوحدة. لا توجد أسماء ولا نصوص محادثات.', 'on the unit\'s computer. There are no names and no chat text.') }}</p>
 </section>
 {% endblock %}

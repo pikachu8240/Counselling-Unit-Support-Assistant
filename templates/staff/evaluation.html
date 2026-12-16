@@ -41,7 +41,7 @@
   <!-- ============ 2. training data ============ -->
   <h2>{{ b('2) بيانات التدريب', '2) Training data') }}</h2>
   <div class="kpis">
-    <div class="kpi"><small>{{ b('إجمالي رسائل التدريب', 'Training messages') }}</small><b>{{ rep.n_total }}</b><span>{{ b('كلها مسودات فريق بانتظار اعتماد الوحدة', 'all team drafts pending unit review') }}</span></div>
+    <div class="kpi"><small>{{ b('رسائل التدريب (الأصلية)', 'Hand-written seed messages') }}</small><b>{{ rep.n_total }}</b><span>{{ b('كلها مسودات فريق بانتظار اعتماد الوحدة. الموديل متدرب كمان على ~200 ألف تنويعة متولدة منها (data/messages_large.csv)', 'all team drafts pending unit review. The model is also trained on ~200,000 variants generated from them (data/messages_large.csv)') }}</span></div>
     <div class="kpi"><small>{{ b('عربي / إنجليزي', 'Arabic / English') }}</small><b>{{ rep.data.arabic }} / {{ rep.data.english }}</b><span>{{ b('رسائل مختلفة', 'distinct texts') }}: {{ rep.data.unique_texts }}</span></div>
     <div class="kpi"><small>{{ b('مجموعات اختبار منفصلة', 'Separate test sets') }}</small><b>{{ rep.data.extra_sets.crisis_test + rep.data.extra_sets.trick_tests + rep.data.extra_sets.false_alarm_test }}</b><span>{{ b('أزمات', 'crisis') }} {{ rep.data.extra_sets.crisis_test }} · {{ b('غير مباشرة', 'indirect') }} {{ rep.data.extra_sets.trick_tests }} · {{ b('إنذار كاذب', 'false-alarm') }} {{ rep.data.extra_sets.false_alarm_test }}</span></div>
   </div>

@@ -1,0 +1,199 @@
+{
+  "n_train_aug": 200000,
+  "n_val_aug": 73,
+  "n_seed_val_real": 73,
+  "baseline_seeds_only": {
+    "threshold": 0.35,
+    "train_seconds": 1,
+    "train_acc": 1.0,
+    "aug_val_acc": 0.7534246575342466,
+    "aug_val_macroF1": 0.7525345622119816,
+    "real_heldout_seed_acc": 0.7534246575342466,
+    "real_heldout_seed_macroF1": 0.7525345622119816,
+    "real_heldout_crisis_recall_2layer": 0.9333333333333333,
+    "real_heldout_false_alarm_2layer": 0.06896551724137931,
+    "real_heldout_report": {
+      "booking": {
+        "precision": 0.9285714285714286,
+        "recall": 0.7647058823529411,
+        "f1-score": 0.8387096774193549,
+        "support": 17.0
+      },
+      "crisis": {
+        "precision": 0.7692307692307693,
+        "recall": 0.6666666666666666,
+        "f1-score": 0.7142857142857143,
+        "support": 15.0
+      },
+      "other": {
+        "precision": 0.6470588235294118,
+        "recall": 0.7857142857142857,
+        "f1-score": 0.7096774193548387,
+        "support": 14.0
+      },
+      "services": {
+        "precision": 0.7857142857142857,
+        "recall": 0.7857142857142857,
+        "f1-score": 0.7857142857142857,
+        "support": 14.0
+      },
+      "stress": {
+        "precision": 0.6666666666666666,
+        "recall": 0.7692307692307693,
+        "f1-score": 0.7142857142857143,
+        "support": 13.0
+      },
+      "accuracy": 0.7534246575342466,
+      "macro avg": {
+        "precision": 0.7594483947425124,
+        "recall": 0.7544063779357896,
+        "f1-score": 0.7525345622119816,
+        "support": 73.0
+      },
+      "weighted avg": {
+        "precision": 0.767803644113072,
+        "recall": 0.7534246575342466,
+        "f1-score": 0.7560760053026956,
+        "support": 73.0
+      }
+    },
+    "real_heldout_confusion": [
+      [
+        13,
+        3,
+        0,
+        0,
+        1
+      ],
+      [
+        1,
+        11,
+        1,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        10,
+        1,
+        2
+      ],
+      [
+        0,
+        0,
+        3,
+        10,
+        2
+      ],
+      [
+        0,
+        0,
+        1,
+        2,
+        11
+      ]
+    ],
+    "crisis_test_recall": 1.0,
+    "false_alarm_rate": 0.2,
+    "trick_recall": 0.9166666666666666,
+    "kw_only_crisis_test": 0.5555555555555556
+  },
+  "large_augmented": {
+    "threshold": 0.0538,
+    "train_seconds": 28,
+    "train_acc": 0.99565,
+    "aug_val_acc": 0.8082191780821918,
+    "aug_val_macroF1": 0.8018536095777474,
+    "real_heldout_seed_acc": 0.8082191780821918,
+    "real_heldout_seed_macroF1": 0.8018536095777474,
+    "real_heldout_crisis_recall_2layer": 1.0,
+    "real_heldout_false_alarm_2layer": 0.13793103448275862,
+    "real_heldout_report": {
+      "booking": {
+        "precision": 0.8,
+        "recall": 0.9411764705882353,
+        "f1-score": 0.8648648648648649,
+        "support": 17.0
+      },
+      "crisis": {
+        "precision": 0.8571428571428571,
+        "recall": 0.8,
+        "f1-score": 0.8275862068965517,
+        "support": 15.0
+      },
+      "other": {
+        "precision": 0.8333333333333334,
+        "recall": 0.7142857142857143,
+        "f1-score": 0.7692307692307693,
+        "support": 14.0
+      },
+      "services": {
+        "precision": 0.8,
+        "recall": 0.8571428571428571,
+        "f1-score": 0.8275862068965517,
+        "support": 14.0
+      },
+      "stress": {
+        "precision": 0.75,
+        "recall": 0.6923076923076923,
+        "f1-score": 0.72,
+        "support": 13.0
+      },
+      "accuracy": 0.8082191780821918,
+      "macro avg": {
+        "precision": 0.8080952380952381,
+        "recall": 0.8009825468648998,
+        "f1-score": 0.8018536095777474,
+        "support": 73.0
+      },
+      "weighted avg": {
+        "precision": 0.8092302674494456,
+        "recall": 0.8082191780821918,
+        "f1-score": 0.805916896875801,
+        "support": 73.0
+      }
+    },
+    "real_heldout_confusion": [
+      [
+        16,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        12,
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        9,
+        1,
+        1
+      ],
+      [
+        0,
+        1,
+        1,
+        12,
+        1
+      ],
+      [
+        2,
+        1,
+        0,
+        1,
+        10
+      ]
+    ],
+    "crisis_test_recall": 0.9722222222222222,
+    "false_alarm_rate": 0.175,
+    "trick_recall": 1.0,
+    "kw_only_crisis_test": 0.5555555555555556
+  }
+}

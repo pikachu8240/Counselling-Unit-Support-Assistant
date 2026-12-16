@@ -9,6 +9,8 @@
   {% for p in a.body[L] %}<p>{{ p }}</p>{% endfor %}
   {% if a.tips %}<h2>{{ t('aw.tips') }}</h2>
   <ol class="steps-list">{% for x in a.tips[L] %}<li>{{ x }}</li>{% endfor %}</ol>{% endif %}
+  {% if links %}<h2>{{ 'روابط للقراءة' if L == 'ar' else 'Further reading' }}</h2>
+  <ul class="links">{% for l in links %}<li><a href="{{ l.url }}" target="_blank" rel="noopener noreferrer">{{ l.label[L] }}</a></li>{% endfor %}</ul>{% endif %}
   <div class="callout">
     {{ t('aw.talk') }} <a class="btn primary small" href="{{ url_for('chat') }}">{{ t('aw.book') }}</a>
   </div>

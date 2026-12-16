@@ -33,7 +33,10 @@ UNIT = {
 NATIONAL_HOTLINE = "16328"   # national mental-health hotline (as given in the brief)
 
 # ---------------------------------------------------------------- files
-EXCEL_PATH = os.path.join(BASE_DIR, "instance", "bookings.xlsx")
+import sys
+# When packaged as .exe (PyInstaller) the bookings file must live NEXT TO the .exe (writable, on the unit's PC)
+DATA_HOME = os.path.dirname(sys.executable) if getattr(sys, "frozen", False) else BASE_DIR
+EXCEL_PATH = os.path.join(DATA_HOME, "instance", "bookings.xlsx")
 MODEL_PATH = os.path.join(BASE_DIR, "models", "intent_model.joblib")
 KEYWORDS_PATH = os.path.join(BASE_DIR, "data", "crisis_keywords.txt")
 REPORTS_DIR = os.path.join(BASE_DIR, "reports")
@@ -41,7 +44,7 @@ REPORTS_DIR = os.path.join(BASE_DIR, "reports")
 # ---------------------------------------------------------------- booking options
 BOOKING_TIMES = ["10:00", "11:00", "12:00", "13:00", "14:00"]
 WORKING_DAYS = {6, 0, 1, 2, 3}   # Python weekday(): Sun=6, Mon=0 ... Thu=3
-BOOKING_DAYS_AHEAD = 14
+BOOKING_DAYS_AHEAD = 45
 CONTACT_METHODS = {
     "phone": ("مكالمة تليفون", "Phone call"),
     "whatsapp": ("واتساب", "WhatsApp"),

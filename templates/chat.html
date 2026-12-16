@@ -29,11 +29,9 @@
       <h3>{{ t('chat.book.title') }}</h3>
       <fieldset>
         <legend>{{ t('chat.book.day') }}</legend>
-        <div class="chips">
-          {% for d in days %}
-          <label class="chip"><input type="radio" name="day" value="{{ d.value }}" required><span>{{ d['label_' ~ L] }}</span></label>
-          {% endfor %}
-        </div>
+        <div id="cal" class="cal" data-days='{{ days|map(attribute="value")|list|tojson }}'></div>
+        <input type="hidden" name="day" id="day-input" required>
+        <p class="cal-picked" id="cal-picked" aria-live="polite"></p>
       </fieldset>
       <fieldset>
         <legend>{{ t('chat.book.time') }}</legend>
@@ -51,7 +49,7 @@
           {% endfor %}
         </div>
       </fieldset>
-      <label class="field">
+      <label class="field" id="contact-wrap" hidden>
         <span id="contact-label">{{ t('chat.book.contact') }}</span>
         <input name="contact" id="contact" dir="ltr" autocomplete="off" required
                placeholder="01xxxxxxxxx" aria-describedby="contact-help">

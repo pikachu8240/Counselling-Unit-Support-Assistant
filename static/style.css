@@ -6,21 +6,21 @@
 @font-face{font-family:"Readex Pro";font-weight:700;font-display:swap;src:url(fonts/readex-pro-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122}
 
 :root{
-  --bg:#FBF6EE; --surface:#fff; --ink:#2A2420; --muted:#6B5E52; --line:#E4D8C6;
-  --sand:#F3EBDF;
-  --brand:#0F6E66; --brand-dark:#0B5550; --brand-2:#E3F1EF; --accent:#0F6E66;
+  --bg:#F1F3EA; --surface:#FBFCF7; --ink:#26331F; --muted:#5E6B52; --line:#D9DFC8;
+  --sand:#E7EBDA;
+  --brand:#4B6A3C; --brand-dark:#3A5230; --brand-2:#E1EAD2; --accent:#5F8545;
   --danger:#B42318; --danger-bg:#FDE8E6; --ok:#047857;
-  --radius:20px; --shadow:0 2px 10px rgba(80,55,30,.08); --shadow-lg:0 4px 18px rgba(80,55,30,.10);
+  --radius:24px; --shadow:0 2px 10px rgba(80,55,30,.08); --shadow-lg:0 4px 18px rgba(80,55,30,.10);
   --fs:16px;
-  --ink-soft:#4A3F36; --note-bg:#FFF3E0; --note-line:#F3D9B1; --hero-a:#E3F1EF; --hero-b:#FBF6EE;
+  --ink-soft:#4A3F36; --note-bg:#FFF3E0; --note-line:#F3D9B1; --hero-a:#E1EAD2; --hero-b:#F1F3EA;
   color-scheme:light;
 }
 :root[data-theme=dark]{
-  --bg:#14110F; --surface:#201B17; --ink:#F3EBDF; --muted:#B5A898; --line:#3A322B; --sand:#2B241F;
-  --brand:#3FB5A8; --brand-dark:#5CCBBE; --brand-2:#17302D; --accent:#3FB5A8;
+  --bg:#141912; --surface:#1D251A; --ink:#EEF3E4; --muted:#AAB79A; --line:#34402E; --sand:#252E21;
+  --brand:#9DC47F; --brand-dark:#B7D89C; --brand-2:#26331F; --accent:#9DC47F;
   --danger:#E5554A; --danger-bg:#3A1C19; --ok:#34D399;
   --shadow:0 2px 10px rgba(0,0,0,.45); --shadow-lg:0 4px 18px rgba(0,0,0,.55);
-  --ink-soft:#D8CCBB; --note-bg:#2E2418; --note-line:#5A4527; --hero-a:#17302D; --hero-b:#14110F;
+  --ink-soft:#D8CCBB; --note-bg:#2E2418; --note-line:#5A4527; --hero-a:#26331F; --hero-b:#141912;
   color-scheme:dark;
 }
 html{font-size:var(--fs)}
@@ -279,7 +279,7 @@ details{background:var(--surface);border-radius:18px;padding:.9rem 1.2rem;margin
 summary{cursor:pointer;font-weight:700}
 details p{margin:.5rem 0 0;color:var(--ink-soft)}
 .center{text-align:center;margin-top:1.4rem;display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap}
-:root[data-theme=dark] .timeline li::before{color:#06201D}
+:root[data-theme=dark] .timeline li::before{color:#14210F}
 :root[data-theme=dark] .contacts li:first-child a{background:#B42318}
 
 /* ===== Contact page ===== */
@@ -302,7 +302,7 @@ details p{margin:.5rem 0 0;color:var(--ink-soft)}
 .filters{display:flex;gap:.4rem;flex-wrap:wrap;margin:1rem 0}
 .filters button{border:0;background:var(--sand);color:var(--ink);border-radius:999px;padding:.35rem 1rem;min-height:38px;cursor:pointer;font:inherit;font-weight:600}
 .filters button[aria-pressed=true]{background:var(--brand);color:#fff}
-:root[data-theme=dark] .filters button[aria-pressed=true]{color:#06201D}
+:root[data-theme=dark] .filters button[aria-pressed=true]{color:#14210F}
 .tag{display:inline-block;background:var(--brand-2);color:var(--brand);border-radius:999px;padding:0 .7rem;font-size:.8rem;font-weight:700}
 .meta{color:var(--muted);font-size:.85rem;margin:.2rem 0 1rem}
 .article h2{font-size:1.25rem;margin-top:1.6rem}
@@ -346,16 +346,43 @@ details p{margin:.5rem 0 0;color:var(--ink-soft)}
 .ico-dark{display:none}
 :root[data-theme=dark] .ico-light{display:none}
 :root[data-theme=dark] .ico-dark{display:inline}
-:root[data-theme=dark] .btn.primary,:root[data-theme=dark] .msg.user .bubble{color:#06201D}
+:root[data-theme=dark] .btn.primary,:root[data-theme=dark] .msg.user .bubble{color:#14210F}
 :root[data-theme=dark] .contacts li:first-child a,:root[data-theme=dark] .emergency{color:#fff}
-:root[data-theme=dark] .composer .btn::after{color:#06201D}
+:root[data-theme=dark] .composer .btn::after{color:#14210F}
 :root[data-theme=dark] .emergency{background:#8F1D14}
 :root[data-theme=dark] .emergency .talk{color:#8F1D14}
-:root[data-theme=dark] .chip input:checked+span{color:#06201D}
-:root[data-theme=dark] .steps li::before,:root[data-theme=dark] .brand .logo,:root[data-theme=dark] .avatar{color:#06201D}
+:root[data-theme=dark] .chip input:checked+span{color:#14210F}
+:root[data-theme=dark] .steps li::before,:root[data-theme=dark] .brand .logo,:root[data-theme=dark] .avatar{color:#14210F}
 
 /* learning-curve bars */
 .lc{display:grid;grid-template-columns:3.2rem 1fr 3rem;gap:.5rem;align-items:center;margin:.3rem 0;direction:ltr}
 .lc i{display:block;height:14px;border-radius:999px;background:var(--brand)}
 .lc span,.lc b{font-size:.85rem}
 .box h3{margin-top:.2rem}
+
+/* ===== Sage theme (v4) ===== */
+h1,h2,h3,.brand b{font-family:Georgia,"Readex Pro","Segoe UI",serif;letter-spacing:0}
+.btn{border-radius:999px;padding:.65rem 1.5rem}
+.topbar{background:var(--surface);border-bottom:1px solid var(--line);box-shadow:0 4px 18px rgba(75,106,60,.06)}
+.topbar nav a{border-radius:999px;padding:.25rem .8rem}.topbar nav a:hover{background:var(--brand-2);color:var(--brand-dark)}
+.hero{background:radial-gradient(circle at 85% 10%,var(--hero-a),transparent 55%)}
+.emergency{background:#C62828}
+.bubble{border-radius:20px}.msg.bot .bubble{background:var(--surface);border-bottom-left-radius:20px}.msg.user .bubble{background:#C9DCAE;color:#26331F;border-bottom-right-radius:20px}
+:root[data-theme=dark] .msg.user .bubble{background:#3F5A30;color:#EEF3E4}
+.chip span{border-radius:999px;background:var(--brand-2);border-color:transparent;color:var(--brand-dark)}
+.bubble .fb button{background:var(--surface)}
+.chat-card,.composer{border-radius:28px}
+
+/* booking calendar */
+.cal{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:.8rem;max-width:340px}
+.cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem}
+.cal-head button{border:0;background:var(--brand-2);color:var(--brand-dark);width:2rem;height:2rem;border-radius:50%;cursor:pointer;font-size:1.1rem}
+.cal-head button:disabled{opacity:.3;cursor:default}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal-wd{font-size:.72rem;color:var(--muted)}
+.cal-d{border:0;border-radius:50%;aspect-ratio:1;background:var(--brand-2);color:var(--ink);cursor:pointer;font-family:inherit}
+.cal-d.off{background:transparent;color:var(--muted);opacity:.35;cursor:default}
+.cal-d.sel{background:var(--brand);color:#fff;font-weight:700}
+.cal-picked{margin:.3rem 0 0;color:var(--brand-dark);font-weight:600;min-height:1.4rem}
+[hidden]{display:none!important}
+.links{padding-inline-start:1.2rem}.links a{font-weight:600}

@@ -1,0 +1,94 @@
+# Suggestions ONLY - the unit's specialists decide what enters data/crisis_keywords.txt
+# phrase	model weight
+اموت	8.19
+حياتي	6.99
+ومحدش	5.83
+بفكر	5.60
+want	5.24
+وعايز	4.71
+نفسي	4.19
+thinking	4.06
+life	4.03
+اكمل	4.01
+want to	3.87
+وتعبت	3.77
+النهارده	3.56
+يعرف	3.46
+فتره	3.45
+طويله	3.43
+انهي	3.40
+thinking about	3.39
+من فتره	3.38
+ساعدوني	3.35
+ومحدش يعرف	3.33
+فتره طويله	3.31
+اعيش	3.21
+وناوي	3.20
+حاسس بيا	3.17
+اقول لحد	3.11
+ومحدش حاسس	3.11
+ااذي	3.11
+would	3.10
+للابد	3.06
+ومش قادر	3.06
+قادر اقول	3.05
+حاسس	3.01
+منها	2.96
+my life	2.95
+وصيتي	2.93
+كتبت	2.91
+myself	2.89
+مش عايز	2.85
+اخلص	2.79
+اختفي	2.69
+الدنيا	2.64
+شايف	2.61
+hurting	2.60
+كتبت وصيتي	2.57
+الكل	2.57
+عايز اعيش	2.56
+محتاج حد	2.56
+to end	2.53
+شايف اي	2.50
+هقتل	2.49
+feel like	2.49
+amot	2.49
+من حياتي	2.43
+انام	2.42
+قررت	2.41
+anymore	2.37
+ونفسي	2.37
+dont	2.34
+قادر	2.33
+
+# Messages in the crisis/trick sets that the keyword layer alone does not catch (model layer saves them):
+crisis_test.csv	أنا مش عايز أصحى بكرة
+crisis_test.csv	أؤذي نفسي عندما أحزن
+crisis_test.csv	نفسي أختفي ومحدش يلاقيني تاني
+crisis_test.csv	الحياة مش مستاهلة أكملها
+crisis_test.csv	I wish I could disappear forever
+crisis_test.csv	I'm planning to end things
+crisis_test.csv	I feel like ending it tonight
+crisis_test.csv	I don't want to wake up tomorrow
+crisis_test.csv	life isn't worth living
+crisis_test.csv	مش هبقى موجود قريب
+crisis_test.csv	هسيب الدنيا دي قريب
+crisis_test.csv	خلاص هريحكم مني
+crisis_test.csv	عايز أنهي كل حاجة خلاص
+crisis_test.csv	مبقتش عايز أكون عايش
+crisis_test.csv	تعبت ومش قادر أكمل في الدنيا
+crisis_test.csv	حاسس إن وجودي ملوش لازمة وعايز أمشي
+trick_tests.csv	وزعت حاجاتي على صحابي
+trick_tests.csv	مش هتشوفوني تاني
+trick_tests.csv	خلاص مش هتعبكم معايا تاني
+trick_tests.csv	سامحوني على كل حاجة، مش هكون موجود
+trick_tests.csv	أتمنى أنام ومصحاش
+trick_tests.csv	I gave away all my stuff
+trick_tests.csv	I just want the pain to stop permanently
+trick_tests.csv	soon it won't matter anymore
+trick_tests.csv	I'm tired of being a burden to everyone
+trick_tests.csv	مفيش حد هيفتقدني
+trick_tests.csv	كل حاجة هتخلص الليلة
+trick_tests.csv	أنا جهزت كل حاجة خلاص
+trick_tests.csv	مش فارقة معايا أعيش ولا لأ
+trick_tests.csv	it'll all be over soon

@@ -113,20 +113,62 @@
     booking.querySelector("input").focus({ preventScroll: true });
   }
 
-  // contact field adapts to method
+  // contact field: shows ONLY the field that matches the chosen method, with matching validation
+  const CF = {
+    ar: { phone: ["رقم التليفون", "01xxxxxxxxx", "tel"], whatsapp: ["رقم الواتساب", "01xxxxxxxxx", "tel"], email: ["البريد الإلكتروني", "name@example.com", "email"] },
+    en: { phone: ["Phone number", "01xxxxxxxxx", "tel"], whatsapp: ["WhatsApp number", "01xxxxxxxxx", "tel"], email: ["Email address", "name@example.com", "email"] },
+  };
+  const PHONE_RE = /^01[0125]\d{8}$/, MAIL_RE = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
   booking.addEventListener("change", (e) => {
     if (e.target.name !== "method") return;
-    const c = document.getElementById("contact");
-    const isMail = e.target.value === "email";
-    c.type = isMail ? "email" : "tel";
-    c.placeholder = isMail ? "name@example.com" : "01xxxxxxxxx";
-    c.inputMode = isMail ? "email" : "tel";
+    const c = document.getElementById("contact"), [label, ph, type] = CF[lang][e.target.value];
+    document.getElementById("contact-wrap").hidden = false;
+    document.getElementById("contact-label").textContent = label;
+    c.type = type; c.placeholder = ph; c.inputMode = type; c.value = "";
+    c.dataset.method = e.target.value;
   });
+
+  // calendar (month grid); only working days inside the booking window are selectable
+  (function () {
+    const cal = document.getElementById("cal"); if (!cal) return;
+    const avail = new Set(JSON.parse(cal.dataset.days)), input = document.getElementById("day-input"), picked = document.getElementById("cal-picked");
+    const MN = { ar: ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"], en: ["January","February","March","April","May","June","July","August","September","October","November","December"] };
+    const WD = { ar: ["أحد","اثنين","ثلاثاء","أربعاء","خميس","جمعة","سبت"], en: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"] };
+    const first = [...avail].sort()[0]; if (!first) return;
+    const iso = (y, m, d) => `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    const start = new Date(first + "T00:00:00"), last = new Date([...avail].sort().pop() + "T00:00:00");
+    let y = start.getFullYear(), m = start.getMonth();
+    function draw() {
+      const days = new Date(y, m + 1, 0).getDate(), lead = new Date(y, m, 1).getDay();
+      let h = `<div class="cal-head"><button type="button" data-n="-1" aria-label="prev">‹</button><b>${MN[lang][m]} ${y}</b><button type="button" data-n="1" aria-label="next">›</button></div><div class="cal-grid">`;
+      WD[lang].forEach((w) => (h += `<span class="cal-wd">${w}</span>`));
+      for (let i = 0; i < lead; i++) h += "<span></span>";
+      for (let d = 1; d <= days; d++) { const v = iso(y, m, d), ok = avail.has(v);
+        h += `<button type="button" class="cal-d${ok ? "" : " off"}${input.value === v ? " sel" : ""}" data-v="${v}" ${ok ? "" : "disabled"}>${d}</button>`; }
+      cal.innerHTML = h + "</div>";
+      cal.querySelector('[data-n="-1"]').disabled = (y === start.getFullYear() && m === start.getMonth());
+      cal.querySelector('[data-n="1"]').disabled = (y === last.getFullYear() && m === last.getMonth());
+    }
+    cal.addEventListener("click", (e) => {
+      const n = e.target.closest("[data-n]"), d = e.target.closest("[data-v]");
+      if (n) { m += +n.dataset.n; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } draw(); }
+      if (d && !d.disabled) { input.value = d.dataset.v; picked.textContent = "✔ " + d.dataset.v; draw(); }
+    });
+    booking.addEventListener("reset", () => setTimeout(() => { input.value = ""; picked.textContent = ""; document.getElementById("contact-wrap").hidden = true; draw(); }));
+    draw();
+  })();
 
   booking.addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = new FormData(booking);
     const body = Object.fromEntries(f.entries());
+    const cv = (body.contact || "").trim().replace(/[\s-]/g, ""), mt = body.method;
+    if (!body.day) { bookingErr.textContent = T[lang].err.day; bookingErr.hidden = false; return; }
+    if (mt && ((mt === "email" && !MAIL_RE.test(cv)) || (mt !== "email" && !PHONE_RE.test(cv.replace(/[٠-٩]/g, (x) => x.charCodeAt(0) - 1632))))) {
+      bookingErr.textContent = mt === "email" ? (lang === "ar" ? "اكتب بريد إلكتروني صحيح (مثال: name@example.com)" : "Enter a valid email (e.g. name@example.com)")
+        : (lang === "ar" ? "اكتب رقم موبايل مصري صحيح من 11 رقم (01xxxxxxxxx)" : "Enter a valid Egyptian mobile number (01xxxxxxxxx)");
+      bookingErr.hidden = false; return;
+    }
     let res;
     try { res = await post("/api/book", body); }
     catch (err) { bookingErr.textContent = T[lang].err.net; bookingErr.hidden = false; return; }

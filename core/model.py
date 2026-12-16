@@ -75,7 +75,9 @@ class Assistant:
         kw = self.keywords.hits(text)
         proba = self.pipeline.predict_proba([text])[0]
         p_crisis = float(proba[self.crisis_idx])
-        model_flag = p_crisis >= self.threshold
+        # model layer needs >= 2 words: one-word replies ("no", "okay") must not trigger a crisis on their own;
+        # single-word crisis expressions are covered by the keyword layer
+        model_flag = p_crisis >= self.threshold and len(normalize(text).split()) >= 2
 
         if kw or model_flag:
             layer = "both" if (kw and model_flag) else ("keyword" if kw else "model")

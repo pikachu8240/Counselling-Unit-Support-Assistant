@@ -1,0 +1,816 @@
+#!/usr/bin/env python3
+"""Builds Technical_Report.pdf  (python build_report.py).
+
+EDIT HERE (no coding needed):
+  * team.json       -> student names / IDs, doctor name, department name
+  * logos/          -> put university.png, faculty.png, department.png (any size, PNG/JPG)
+  * screenshots/    -> replace any image (same file name) and rebuild
+  * figures/        -> charts (re-generate with charts.py after retraining)
+Then run:  pip install reportlab arabic-reshaper python-bidi   and   python build_report.py
+"""
+import json, os
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.lib.units import cm
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.platypus import (BaseDocTemplate, Flowable, Frame, Image, KeepTogether, PageBreak,
+                                PageTemplate, Paragraph, Spacer, Table, TableStyle, NextPageTemplate, CondPageBreak)
+from reportlab.platypus.tableofcontents import TableOfContents
+import arabic_reshaper
+from bidi.algorithm import get_display
+from PIL import Image as PILImage
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+P = lambda *a: os.path.join(HERE, *a)
+OUT = P("Technical_Report.pdf")
+TEAM = json.load(open(P("team.json"), encoding="utf-8"))
+
+# ---------------------------------------------------------------- fonts / colours
+FD = "/usr/share/fonts/truetype/"
+def reg(name, *cands):
+    for c in cands:
+        if os.path.exists(c):
+            pdfmetrics.registerFont(TTFont(name, c)); return
+    raise SystemExit("font missing for " + name)
+reg("Body", FD + "liberation/LiberationSans-Regular.ttf", "C:/Windows/Fonts/arial.ttf")
+reg("Body-B", FD + "liberation/LiberationSans-Bold.ttf", "C:/Windows/Fonts/arialbd.ttf")
+reg("Body-I", FD + "liberation/LiberationSans-Italic.ttf", "C:/Windows/Fonts/ariali.ttf")
+reg("Body-BI", FD + "liberation/LiberationSans-BoldItalic.ttf", "C:/Windows/Fonts/arialbi.ttf")
+reg("Mono", FD + "dejavu/DejaVuSansMono.ttf", "C:/Windows/Fonts/consola.ttf")
+reg("Ar", FD + "dejavu/DejaVuSans.ttf", "C:/Windows/Fonts/arial.ttf")
+pdfmetrics.registerFontFamily("Body", normal="Body", bold="Body-B", italic="Body-I", boldItalic="Body-BI")
+
+TEAL = colors.HexColor("#11705F"); DARK = colors.HexColor("#2B2118"); RED = colors.HexColor("#B3261E")
+LT = colors.HexColor("#E3F1EE"); CREAM = colors.HexColor("#FAF6EE"); GREY = colors.HexColor("#6B7280")
+LINE = colors.HexColor("#D8D2C4")
+
+def ar(t):
+    """Arabic text, shaped + reordered so it renders correctly in the PDF."""
+    return '<font name="Ar">%s</font>' % get_display(arabic_reshaper.reshape(t))
+
+S = {}
+S["body"] = ParagraphStyle("body", fontName="Body", fontSize=10, leading=14.2, alignment=TA_JUSTIFY, textColor=DARK, spaceAfter=6)
+S["bul"] = ParagraphStyle("bul", parent=S["body"], leftIndent=14, bulletIndent=3, spaceAfter=2.5, alignment=TA_LEFT)
+S["h1"] = ParagraphStyle("h1", fontName="Body-B", fontSize=19, leading=23, textColor=TEAL, spaceBefore=4, spaceAfter=10, keepWithNext=1)
+S["h2"] = ParagraphStyle("h2", fontName="Body-B", fontSize=13, leading=17, textColor=DARK, spaceBefore=10, spaceAfter=5, keepWithNext=1)
+S["h3"] = ParagraphStyle("h3", fontName="Body-B", fontSize=10.5, leading=14, textColor=TEAL, spaceBefore=6, spaceAfter=3, keepWithNext=1)
+S["cap"] = ParagraphStyle("cap", fontName="Body-I", fontSize=8.6, leading=11, textColor=GREY, alignment=TA_CENTER, spaceBefore=3, spaceAfter=10)
+S["cell"] = ParagraphStyle("cell", fontName="Body", fontSize=8.6, leading=11, textColor=DARK)
+S["cellb"] = ParagraphStyle("cellb", parent=S["cell"], fontName="Body-B")
+S["cellh"] = ParagraphStyle("cellh", parent=S["cell"], fontName="Body-B", textColor=colors.white)
+S["code"] = ParagraphStyle("code", fontName="Mono", fontSize=7.3, leading=9.2, textColor=DARK)
+S["note"] = ParagraphStyle("note", parent=S["body"], fontSize=9, leading=12.5, alignment=TA_LEFT)
+S["center"] = ParagraphStyle("center", parent=S["body"], alignment=TA_CENTER)
+S["toc1"] = ParagraphStyle("toc1", fontName="Body-B", fontSize=10.5, leading=17, leftIndent=0, textColor=DARK)
+S["toc2"] = ParagraphStyle("toc2", fontName="Body", fontSize=9.5, leading=14, leftIndent=16, textColor=GREY)
+S["abs"] = ParagraphStyle("abs", parent=S["body"], fontSize=10.4, leading=15.2)
+W = A4[0] - 4.4 * cm  # text width
+
+# ---------------------------------------------------------------- helpers
+class H(Paragraph):
+    def __init__(self, text, style, level):
+        super().__init__(text, S[style]); self.toc_level = level; self.toc_text = text
+
+def h1(t): return H(t, "h1", 0)
+def h2(t): return H(t, "h2", 1)
+def h3(t): return Paragraph(t, S["h3"])
+def p(t): return Paragraph(t, S["body"])
+def bl(items): return [Paragraph(i, S["bul"], bulletText="•") for i in items]
+def sp(h=6): return Spacer(1, h)
+
+def img(path, width=W, maxh=None):
+    w, h = PILImage.open(path).size
+    r = h / w; width = min(width, W)
+    if maxh and width * r > maxh: width = maxh / r
+    return Image(path, width=width, height=width * r)
+
+_fig = [0]; _tab = [0]
+def fig(path, caption, width=W * 0.9, maxh=None):
+    _fig[0] += 1
+    return KeepTogether([img(path, width, maxh), Paragraph("<b>Figure %d.</b> %s" % (_fig[0], caption), S["cap"])])
+
+def tab(rows, widths, head=True, zebra=True, caption=None, mono_cols=()):
+    data = []
+    for i, r in enumerate(rows):
+        data.append([c if isinstance(c, Flowable) else Paragraph(str(c), S["cellh"] if (head and i == 0) else S["cell"]) for c in r])
+    t = Table(data, colWidths=widths, repeatRows=1 if head else 0)
+    st = [("VALIGN", (0, 0), (-1, -1), "TOP"), ("LINEBELOW", (0, 0), (-1, -1), 0.4, LINE),
+          ("TOPPADDING", (0, 0), (-1, -1), 3.2), ("BOTTOMPADDING", (0, 0), (-1, -1), 3.6),
+          ("LEFTPADDING", (0, 0), (-1, -1), 5), ("RIGHTPADDING", (0, 0), (-1, -1), 5)]
+    if head: st += [("BACKGROUND", (0, 0), (-1, 0), TEAL)]
+    if zebra:
+        for i in range(1 if head else 0, len(rows)):
+            if i % 2 == 0: st.append(("BACKGROUND", (0, i), (-1, i), CREAM))
+    t.setStyle(TableStyle(st))
+    out = [t]
+    if caption:
+        _tab[0] += 1
+        out = [Paragraph("<b>Table %d.</b> %s" % (_tab[0], caption), S["cap"]), t, sp(8)]
+        return [KeepTogether(out)] if len(rows) < 14 else out
+    return out
+
+def code(text, caption=None):
+    lines = text.strip("\n").split("\n")
+    pre = Paragraph("<br/>".join(l.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace(" ", "&nbsp;") for l in lines), S["code"])
+    t = Table([[pre]], colWidths=[W])
+    t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F3F1EA")), ("BOX", (0, 0), (-1, -1), 0.5, LINE),
+                           ("LINEBEFORE", (0, 0), (0, -1), 2.5, TEAL), ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                           ("TOPPADDING", (0, 0), (-1, -1), 5), ("BOTTOMPADDING", (0, 0), (-1, -1), 5)]))
+    out = [t]
+    if caption: out.append(Paragraph(caption, S["cap"]))
+    else: out.append(sp(6))
+    return KeepTogether(out)
+
+def callout(text, color=TEAL, bg=LT):
+    t = Table([[Paragraph(text, S["note"])]], colWidths=[W])
+    t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), bg), ("LINEBEFORE", (0, 0), (0, -1), 3, color),
+                           ("LEFTPADDING", (0, 0), (-1, -1), 10), ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+                           ("TOPPADDING", (0, 0), (-1, -1), 6), ("BOTTOMPADDING", (0, 0), (-1, -1), 7)]))
+    return [t, sp(8)]
+
+class LogoSlot(Flowable):
+    """Shows logos/<file> if it exists, otherwise a dashed placeholder box."""
+    def __init__(self, label, filename, w=4.6 * cm, h=3.0 * cm):
+        super().__init__(); self.label, self.fn, self.w, self.h = label, filename, w, h; self.width, self.height = w, h
+    def draw(self):
+        c = self.canv; path = P("logos", self.fn)
+        if os.path.exists(path):
+            iw, ih = PILImage.open(path).size; r = min(self.w / iw, self.h / ih)
+            c.drawImage(path, (self.w - iw * r) / 2, (self.h - ih * r) / 2, iw * r, ih * r, mask="auto")
+        else:
+            c.setDash(3, 3); c.setStrokeColor(GREY); c.setLineWidth(0.8); c.roundRect(0, 0, self.w, self.h, 6)
+            c.setFillColor(GREY); c.setFont("Body-B", 8.5); c.drawCentredString(self.w / 2, self.h / 2 + 4, self.label)
+            c.setFont("Body", 7); c.drawCentredString(self.w / 2, self.h / 2 - 7, "(put logos/%s)" % self.fn)
+
+# ---------------------------------------------------------------- document
+class Doc(BaseDocTemplate):
+    def __init__(self, fn):
+        super().__init__(fn, pagesize=A4, leftMargin=2.2 * cm, rightMargin=2.2 * cm, topMargin=2.2 * cm, bottomMargin=2.0 * cm,
+                         title="Counselling Unit Support Assistant: Technical Report", author="AI Lab Project 2 team")
+        fr = Frame(self.leftMargin, self.bottomMargin, W, A4[1] - 4.2 * cm, id="f", leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
+        self.addPageTemplates([PageTemplate(id="cover", frames=[fr], onPage=lambda c, d: None),
+                               PageTemplate(id="body", frames=[fr], onPage=self.deco)])
+    def deco(self, c, d):
+        c.saveState(); c.setStrokeColor(LINE); c.setLineWidth(0.5)
+        c.line(2.2 * cm, A4[1] - 1.55 * cm, A4[0] - 2.2 * cm, A4[1] - 1.55 * cm)
+        c.setFont("Body", 8); c.setFillColor(GREY)
+        c.drawString(2.2 * cm, A4[1] - 1.3 * cm, "Counselling Unit Support Assistant · Technical Report")
+        c.drawRightString(A4[0] - 2.2 * cm, A4[1] - 1.3 * cm, "Artificial Intelligence Lab · Project 2")
+        c.line(2.2 * cm, 1.45 * cm, A4[0] - 2.2 * cm, 1.45 * cm)
+        c.drawCentredString(A4[0] / 2, 0.95 * cm, "Page %d" % d.page)
+        c.restoreState()
+    def afterFlowable(self, f):
+        if isinstance(f, H):
+            key = "h%d" % id(f); self.canv.bookmarkPage(key)
+            self.notify("TOCEntry", (f.toc_level, f.toc_text, self.page, key))
+
+story = []
+# ================================================================= COVER
+story.append(NextPageTemplate("cover"))
+logos = Table([[LogoSlot("UNIVERSITY LOGO", "university.png"), LogoSlot("FACULTY LOGO", "faculty.png"), LogoSlot("DEPARTMENT LOGO", "department.png")]],
+              colWidths=[W / 3] * 3)
+logos.setStyle(TableStyle([("ALIGN", (0, 0), (-1, -1), "CENTER"), ("VALIGN", (0, 0), (-1, -1), "MIDDLE")]))
+story += [logos, sp(10)]
+story.append(Paragraph("%s<br/>%s<br/>%s" % (TEAM["university"], TEAM["faculty"], TEAM["department"]),
+                       ParagraphStyle("c1", fontName="Body-B", fontSize=11.5, leading=16, alignment=TA_CENTER, textColor=DARK)))
+story += [sp(34)]
+band = Table([[Paragraph("TECHNICAL REPORT", ParagraphStyle("b", fontName="Body-B", fontSize=10, textColor=colors.white, alignment=TA_CENTER, leading=13))]],
+             colWidths=[5 * cm]); band.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), TEAL), ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 5)]))
+story += [band, sp(14)]
+story.append(Paragraph("Counselling Unit<br/>Support Assistant", ParagraphStyle("t", fontName="Body-B", fontSize=34, leading=39, alignment=TA_CENTER, textColor=TEAL)))
+story += [sp(8), Paragraph("A bilingual (Arabic / English) chatbot with a two-layer crisis-detection system<br/>for a university counselling unit",
+          ParagraphStyle("st", fontName="Body", fontSize=13, leading=18, alignment=TA_CENTER, textColor=DARK)), sp(12)]
+story.append(Paragraph("<b>Course:</b> %s &nbsp;·&nbsp; <b>Project 2</b> (AI Lab)" % TEAM["course"], S["center"]))
+story += [sp(24)]
+names = [[Paragraph("<b>#</b>", S["cellh"]), Paragraph("<b>Student name</b>", S["cellh"]), Paragraph("<b>Student ID</b>", S["cellh"])]]
+for i, m in enumerate(TEAM["students"], 1):
+    names.append([Paragraph(str(i), S["cell"]), Paragraph(m["name"] or "_" * 38, S["cell"]), Paragraph(m["id"] or "_" * 16, S["cell"])])
+nt = Table(names, colWidths=[1 * cm, 10.2 * cm, W - 11.2 * cm], rowHeights=[0.62 * cm] + [0.78 * cm] * len(TEAM["students"]))
+nt.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), TEAL), ("LINEBELOW", (0, 1), (-1, -1), 0.4, LINE), ("VALIGN", (0, 0), (-1, -1), "BOTTOM")]))
+story += [Paragraph("<b>Prepared by</b>", ParagraphStyle("pb", fontName="Body-B", fontSize=10.5, textColor=DARK, spaceAfter=4)), nt, sp(18)]
+dr = Table([[Paragraph("<b>Supervised by</b>", S["cell"]), Paragraph(TEAM["doctor"] or "Dr.", S["cell"])]], colWidths=[3.2 * cm, W - 3.2 * cm])
+dr.setStyle(TableStyle([("LINEBELOW", (1, 0), (1, 0), 0.6, DARK), ("VALIGN", (0, 0), (-1, -1), "BOTTOM")]))
+story += [dr, sp(16), Paragraph(TEAM["date"], ParagraphStyle("dt", fontName="Body-B", fontSize=10.5, alignment=TA_CENTER, textColor=GREY)),
+          NextPageTemplate("body"), PageBreak()]
+
+# ================================================================= ABSTRACT + TOC
+story.append(Paragraph("Abstract", S["h1"]))
+story.append(Paragraph(
+    "University students often hesitate to approach the counselling unit: they do not know what it offers, they are embarrassed to ask, "
+    "and the unit is only open during working hours. This project builds the <b>Counselling Unit Support Assistant</b>, a web-based chatbot that "
+    "acts as a 24/7 &ldquo;front door&rdquo; to the unit. It explains the unit&rsquo;s services, books a session <b>without asking for the student&rsquo;s name</b>, "
+    "offers eighteen bilingual awareness articles, and gives the unit&rsquo;s staff a password-protected dashboard. "
+    "The assistant is explicitly a program: it never diagnoses, never gives treatment advice and only shows replies that are written in advance and reviewed by specialists.", S["abs"]))
+story.append(Paragraph(
+    "The central technical contribution is a <b>two-layer crisis check</b> that runs on every message before anything else. Layer 1 is a keyword list owned by the unit&rsquo;s "
+    "specialists (135 entries, with typo tolerance). Layer 2 is a machine-learning pipeline (TF-IDF on words and characters followed by Logistic Regression, selected after comparing five classifiers and trained on about 200,000 generated message variants) "
+    "whose crisis threshold is chosen so that it stays sensitive on its own. A message is treated as a crisis when <i>either</i> layer fires; "
+    "the chat then locks and shows the national hotline 16328 and the unit&rsquo;s contacts. Combined, the layers caught <b>100%</b> of a separate 36-message crisis test set "
+    "(the keyword layer alone caught 61%, the model alone 86%) and all 24 indirectly worded &ldquo;trick&rdquo; messages. These are development results: both sets also guided fixes during testing, so a fresh specialist-written set is still needed as the final acceptance test. On 73 real hand-written messages that were held out <i>before</i> the large training set was built, the five-class intent model reaches "
+    "80.8% accuracy (macro-F1 0.80), up from 75.3% for a model trained on the original messages only, with a 14% false-alarm rate on ordinary messages, which is a deliberate trade-off of safety over precision.", S["abs"]))
+story.append(Paragraph(
+    "Privacy is enforced in code: bookings, daily statistics, page visits and yes/no feedback are the only things stored, in a single Excel file; names and chat text are never written. "
+    "The interface supports Arabic (RTL) and English, light and dark themes and mobile screens. This report documents the requirements, architecture, methodology, implementation, "
+    "evaluation and limitations, and states clearly what remains before a real pilot: approval of all data and replies by the unit&rsquo;s specialists, the unit&rsquo;s real contact details, and a larger specialist-written dataset.", S["abs"]))
+story.append(Paragraph("<b>Keywords:</b> chatbot, text classification, TF-IDF, Logistic Regression, crisis detection, Egyptian Arabic, privacy by design, Flask.", S["note"]))
+story.append(PageBreak())
+story.append(Paragraph("Table of Contents", S["h1"]))
+toc = TableOfContents(); toc.levelStyles = [S["toc1"], S["toc2"]]
+toc.dotsMinLevel = 0
+story += [toc, PageBreak()]
+
+# ================================================================= 1 INTRODUCTION
+story += [h1("1. Introduction")]
+story += [h2("1.1 Background and problem statement")]
+story.append(p("University counselling units support students with study stress, adjustment problems and, sometimes, serious emotional difficulty. In practice many students never reach them. "
+               "Typical reasons are not knowing what the unit does, the stigma of asking for help, the effort of phoning or visiting in person, and the unit being closed outside working hours. "
+               "A conversational assistant that is always available, never asks who you are, and can answer the first practical questions (&ldquo;What do you offer?&rdquo;, &ldquo;When are you open?&rdquo;, &ldquo;How do I book?&rdquo;) "
+               "can lower this first barrier."))
+story.append(p("A chatbot in this setting carries a particular risk: some students will write messages that signal danger to themselves. The system must therefore recognise such messages "
+               "<i>reliably</i>, must never respond to them with automatically generated advice, and must connect the student to real people immediately. Missing such a message is much worse than "
+               "raising a false alarm, and this asymmetry shapes the whole design."))
+story += [h2("1.2 Objectives")]
+story += bl(["Provide a bilingual (Egyptian Arabic / English) assistant that explains the unit&rsquo;s services and books sessions without collecting names.",
+             "Detect crisis wording with a two-layer check that is evaluated on a separate test set and must reach 100% recall.",
+             "Classify the remaining messages into four intents (booking, services, stress, other) using a documented, evaluated machine-learning model.",
+             "Store only what is strictly needed (bookings and anonymous counts) in an Excel file, and prove by test that no names or chat text are written.",
+             "Give the unit&rsquo;s staff a protected page with bookings, statistics and a transparent view of how the AI makes decisions.",
+             "Document data, model, privacy and limitations honestly, including what has not yet been approved by the unit."])
+story += [h2("1.3 Scope and constraints")]
+story.append(p("The project is the &ldquo;very light version&rdquo; of the counselling assistant defined in the course brief. The brief fixes several rules that are followed throughout: "
+               "the assistant is a program and says so; it shows only pre-approved text; on a crisis the conversation <b>stops</b> and shows real contacts; the data and crisis keywords belong to the unit&rsquo;s specialists; "
+               "and any real deployment requires the unit&rsquo;s approval. Free-text generation by a language model is deliberately out of scope for the same safety reason."))
+story += tab([["Item", "Decision"],
+              ["Users", "University students (public pages); unit staff (login-protected pages)."],
+              ["Languages", "Egyptian Arabic (main), Modern Standard Arabic, English."],
+              ["Reply policy", "Selected from approved templates; no free-form generation."],
+              ["Crisis policy", "Check first; on a hit the chat locks and shows hotline 16328, unit contacts and ambulance 123."],
+              ["Data stored", "Bookings, daily intent counts, page visits, yes/no feedback. No names, no chat text."],
+              ["Technology", "Python, Flask, scikit-learn, pandas/openpyxl, HTML/CSS/JavaScript."]],
+             [3.4 * cm, W - 3.4 * cm], caption="Project scope at a glance.")
+story += [h2("1.4 Report structure")]
+story.append(p("Section 2 reviews the background techniques. Section 3 turns the brief into requirements. Section 4 presents the architecture. Section 5 explains the methodology in detail "
+               "(data, preprocessing, models, crisis logic, storage, interface, security). Section 6 walks through the implementation and shows how the website works. Section 7 shows the user interface. "
+               "Sections 8 and 9 report results and testing. Sections 10&ndash;13 discuss limitations, deployment, future work and conclusions. The appendices explain how to run, change and rebuild every part of the project."))
+
+# ================================================================= 2 BACKGROUND
+story += [h1("2. Background and Related Techniques")]
+story += [h2("2.1 Text classification with TF-IDF")]
+story.append(p("A classifier cannot read text, so each message is converted to numbers. <b>TF-IDF</b> (term frequency&ndash;inverse document frequency) gives every word or character sequence a weight that grows with how often it appears in the message "
+               "and shrinks with how common it is across all messages, so distinctive words such as &ldquo;book&rdquo; or &ldquo;hurt myself&rdquo; matter more than &ldquo;the&rdquo; (Salton &amp; Buckley, 1988). "
+               "Using <b>character n-grams</b> as well as words makes the representation robust to spelling variants, which are very common in Egyptian-dialect writing and in fast, emotional typing (Cavnar &amp; Trenkle, 1994)."))
+story += [h2("2.2 Naive Bayes and Logistic Regression")]
+story.append(p("<b>Naive Bayes</b> estimates, for every class, how likely each feature is and multiplies the evidence under a strong independence assumption; the <i>Complement</i> variant used here is designed for text with uneven classes (Rennie et al., 2003). "
+               "<b>Logistic Regression</b> learns one weight per feature per class and converts the weighted sum into a probability with the softmax function. It is fast, works well on sparse text features and "
+               "&mdash; importantly for this project &mdash; produces calibrated-enough probabilities that can be compared with a safety threshold. Both are implemented in scikit-learn (Pedregosa et al., 2011)."))
+story += [h2("2.3 Why classical models and not a generative chatbot?")]
+story.append(p("Large generative models can hold fluent conversations, but they can also produce unsafe or incorrect advice, and their behaviour is hard to guarantee. In a counselling context the brief requires the opposite: "
+               "predictable, reviewed wording. A classifier that only <i>chooses</i> among approved replies has a small, testable failure mode (choosing the wrong approved reply, or the menu), "
+               "which can be measured with a confusion matrix, whereas free generation cannot be fully tested in advance. Classical models are also small, run on a university PC without a GPU and keep all data on-premises."))
+story += [h2("2.4 Crisis detection as a safety layer")]
+story.append(p("Detecting self-harm language is a recall-critical task: a false negative may leave a student without help. Two complementary mechanisms are used. Keyword rules written by specialists are transparent and cover known phrases exactly, "
+               "but cannot anticipate new wording. A statistical model generalises to unseen wording but can misfire. Combining them with a logical OR gives high recall; the cost is more false alarms, "
+               "which are acceptable here because the response to a false alarm is simply to show help numbers and a button that returns to the chat."))
+
+# ================================================================= 3 REQUIREMENTS
+story += [h1("3. Requirements Analysis")]
+story += [h2("3.1 Functional requirements")]
+story += tab([["ID", "Requirement", "Where implemented"],
+              ["F1", "Welcome page and chat with menu buttons and free text", "templates/index.html, chat.html; static/chat.js"],
+              ["F2", "Intent classifier with 5 classes; compare Naive Bayes and Logistic Regression", "core/model.py, train.py"],
+              ["F3", "Two-layer crisis check on every message, threshold that does not miss a crisis", "core/crisis.py, core/model.py"],
+              ["F4", "Booking form inside the chat; no name requested", "app.py (/api/book), chat.js"],
+              ["F5", "Awareness articles (bilingual)", "core/articles.py, templates/awareness.html"],
+              ["F6", "Staff page with login: bookings, statistics", "app.py (/staff), templates/staff/"],
+              ["F7", "Excel database with Bookings / Stats / Visits / Feedback sheets", "core/excel_db.py"],
+              ["F8", "Evaluation: accuracy, confusion matrix, crisis recall, false-alarm rate", "evaluate.py, /staff/evaluation"],
+              ["F9", "Trick testing with failures logged and fixed", "data/trick_tests.csv, docs/trick_testing_log.md"],
+              ["F10", "Privacy statement, data card, flowchart, demo script", "docs/"]],
+             [1.1 * cm, 8.3 * cm, W - 9.4 * cm], caption="Functional requirements derived from the course brief.")
+story += [h2("3.2 Non-functional requirements")]
+story += tab([["Quality", "Requirement and how it is met"],
+              ["Safety", "Crisis check runs first on every message; chat locks; real contacts always visible in a red banner on every page."],
+              ["Privacy", "Schema guard in log_to_excel(); chat text analysed in memory only; automated test searches the file for chat text."],
+              ["Transparency", "The assistant introduces itself as a program; staff can inspect each decision on the AI test bench."],
+              ["Accessibility", "RTL layout, skip link, visible focus, ARIA roles, high-contrast palette, light/dark mode, responsive design."],
+              ["Maintainability", "All unit-specific values in config.py; keywords, data and content in plain text/CSV/Python files."],
+              ["Portability", "Runs on a normal PC (Windows/macOS/Linux) with Python; deployable to any Python host."]],
+             [3.0 * cm, W - 3.0 * cm], caption="Non-functional requirements.")
+story += [h2("3.3 Design principles")]
+story += bl(["<b>Safety before accuracy.</b> A false alarm costs a click; a missed crisis can cost much more. Thresholds are set accordingly.",
+             "<b>Approved words only.</b> The assistant selects from reviewed text; it never composes advice.",
+             "<b>Collect nothing you do not need.</b> No name, no IP address, no message text.",
+             "<b>Be honest about the machine.</b> The assistant says it is a program in the first message, the footer and the page header.",
+             "<b>Specialists own the sensitive content.</b> Crisis examples and keywords are specialist-owned; the team only drafts them for testing."])
+
+# ================================================================= 4 ARCHITECTURE
+story += [h1("4. System Architecture")]
+story.append(p("The system is a classic server-rendered web application. A Flask server renders HTML pages from Jinja2 templates, serves static CSS/JavaScript, and exposes a small JSON API used by the chat page. "
+               "The machine-learning model is loaded once at start-up and queried in memory. Persistence is a single Excel workbook."))
+story.append(fig(P("figures/architecture.png"), "System architecture. Red boxes are the two safety layers; the yellow box is the only storage.", W))
+story += [h2("4.1 Technology stack")]
+story += tab([["Layer", "Technology", "Role"],
+              ["Web server", "Python 3, Flask 3, Jinja2", "Routing, sessions, templates, JSON API"],
+              ["Front end", "HTML5, CSS (custom), vanilla JavaScript", "Chat interface, booking form, themes, language switch"],
+              ["Machine learning", "scikit-learn, NumPy, joblib", "TF-IDF + Logistic Regression pipeline; saved as .joblib"],
+              ["Data / storage", "pandas, openpyxl", "Read and write bookings.xlsx; dashboard tables"],
+              ["Charts", "matplotlib", "Server-side PNG charts on the staff dashboard; evaluation figures"],
+              ["Security", "Werkzeug password hashing, CSRF token, signed sessions", "Staff login, form protection"],
+              ["Testing", "pytest, evaluate.py", "13 automated tests; ML evaluation gate"]],
+             [3.0 * cm, 5.4 * cm, W - 8.4 * cm], caption="Technology stack.")
+story += [h2("4.2 Project structure")]
+story += tab([["Path", "Purpose"],
+              ["app.py", "Flask application: all routes, session handling, CSRF, booking API, staff pages"],
+              ["config.py", "Unit contacts, staff login, booking times and days, file paths (everything the unit may change)"],
+              ["core/text_clean.py", "Arabic/English normalisation and language detection"],
+              ["core/crisis.py", "Layer 1: specialist keyword matcher with typo tolerance"],
+              ["core/model.py", "Pipeline builder and Assistant class (Layer 2 + intent decision)"],
+              ["core/content.py, articles.py, i18n.py", "Approved replies, 18 articles, interface translations"],
+              ["core/excel_db.py", "The single writer log_to_excel() and schema guard"],
+              ["train.py, evaluate.py, model_report.py", "Training, evaluation and the staff evaluation report"],
+              ["data/", "messages.csv (training), crisis_test.csv, trick_tests.csv, false_alarm_test.csv, crisis_keywords.txt"],
+              ["templates/, static/", "Jinja2 pages; style.css, chat.js, a11y.js"],
+              ["models/, reports/", "Saved model; metrics.json, charts, per-message results"],
+              ["tests/test_app.py", "13 automated tests"],
+              ["docs/", "Privacy statement, data card, model card, flowchart, deployment guide, trick-testing log"]],
+             [5.0 * cm, W - 5.0 * cm], caption="Repository structure.")
+story += [h2("4.3 What happens to every message")]
+story.append(fig(P("figures/flow.png"), "Message processing. The crisis check is always the first decision; the normal conversation can never run while a crisis is open.", W))
+
+# ================================================================= 5 METHODOLOGY
+story += [h1("5. Methodology")]
+story += [h2("5.1 Data")]
+story.append(p("The classifier is trained on <b>366 messages</b> in five classes. About 68% are Arabic (mostly Egyptian dialect) and 32% English. "
+               "Every row carries a <i>source</i> and an <i>approved_by</i> field; all rows are currently marked <font name=\"Mono\">PENDING_UNIT_REVIEW</font>, "
+               "because in the intended process the unit&rsquo;s specialists write or approve them. The messages here are invented examples written by the team to build and test the pipeline; no real student messages were used."))
+story.append(fig(P("figures/class_dist.png"), "Training messages per class. The brief requires at least 250 messages and at least 40 per class.", W * 0.62))
+story += tab([["Class", "n", "Meaning", "Example (Arabic or English)"],
+              ["booking", "65", "Book, change or cancel a session", ar("عايز أحجز جلسة") + " · &ldquo;I want to book a session&rdquo;"],
+              ["services", "60", "Questions about the unit: hours, place, cost, confidentiality", ar("الوحدة بتفتح امتى؟") + " · &ldquo;Is it confidential?&rdquo;"],
+              ["stress", "81", "Everyday study or social stress", ar("قلقان من الميدتيرم") + " · &ldquo;I can&rsquo;t sleep before exams&rdquo;"],
+              ["crisis", "82", "Direct or indirect danger signals", "(Crisis examples are specialist-owned and are not reproduced in this report.)"],
+              ["other", "78", "Greetings, thanks, off-topic", ar("شكرا") + " · &ldquo;hello&rdquo; · &ldquo;lol&rdquo;"]],
+             [2.0 * cm, 1.0 * cm, 6.2 * cm, W - 9.2 * cm], caption="The five classes.")
+story.append(p("Besides the training file, three <b>separate</b> test sets are never used for training: "
+               "(1) a <b>crisis test set</b> of 36 crisis messages, which is the pass/fail gate; "
+               "(2) <b>trick tests</b>, 24 indirectly worded crisis messages (for example farewell wording); "
+               "(3) a <b>false-alarm set</b> of 40 non-crisis messages that contain alarming words used harmlessly (everyday exaggeration such as &ldquo;this exam will kill me&rdquo;, "
+               "or &ldquo;emergency exit&rdquo;). Training refuses to run if a crisis-test message appears in the training file (leakage check)."))
+story += [h2("5.2 Text preprocessing")]
+story.append(p("The same function <font name=\"Mono\">normalize()</font> is used for training, prediction and keyword matching, so a keyword typed by a specialist with different spelling still matches a student&rsquo;s message. It performs:"))
+story += tab([["Step", "What it does", "Example"],
+              ["Lower-case, digit mapping", "English to lower case; Arabic-Indic digits to 0-9", "&ldquo;Book&rdquo; &rarr; &ldquo;book&rdquo;"],
+              ["Remove diacritics / tatweel", "Deletes short vowels and the elongation mark", ar("مُشْكِلَة") + " &rarr; " + ar("مشكله")],
+              ["Unify letters", "Alef forms &rarr; "+ar("ا")+" ; "+ar("ى")+" &rarr; "+ar("ي")+" ; "+ar("ة")+" &rarr; "+ar("ه")+" ; hamza forms removed", ar("أحجز") + " &rarr; " + ar("احجز")],
+              ["Strip punctuation", "Everything except letters, digits, spaces", "&ldquo;don&rsquo;t!&rdquo; &rarr; &ldquo;dont&rdquo;"],
+              ["Collapse repeats", "3 or more repeated letters become one", ar("مخنوووق") + " &rarr; " + ar("مخنوق") + " ; &ldquo;sooo&rdquo; &rarr; &ldquo;so&rdquo;"],
+              ["Tidy spaces", "Single spaces, trimmed", ""]],
+             [3.6 * cm, 7.4 * cm, W - 11.0 * cm], caption="Normalisation steps (implemented with Python regular expressions).")
+story.append(code('''
+_ALEF = re.compile("[\\u0625\\u0623\\u0622\\u0671\\u0627]")     # the alef variants
+_REPEAT = re.compile(r"(\\w)\\1{2,}")                                # 3+ repeated letters -> one
+
+def normalize(text: str) -> str:
+    t = text.lower().translate(_ARABIC_DIGITS)           # Arabic-Indic digits -> 0-9
+    t = _DIACRITICS.sub("", t).replace(_TATWEEL, "")       # remove short vowels and tatweel
+    t = _ALEF.sub("\\u0627", t)                              # all alef forms -> plain alef
+    t = t.replace("\\u0649", "\\u064a").replace("\\u0629", "\\u0647")   # ya, ta marbuta -> ha
+    t = _PUNCT.sub(" ", t)                                 # punctuation -> space
+    t = _REPEAT.sub(r"\\1", t)                              # sooo -> so
+    return _SPACES.sub(" ", t).strip()
+''', "Listing 1. core/text_clean.py (abridged). Arabic letters are written as Unicode escapes here. Language is detected by counting Arabic versus Latin letters."))
+story += [h2("5.3 Feature extraction")]
+story.append(p("The model uses two TF-IDF views of each message, concatenated into one sparse vector (a scikit-learn <i>FeatureUnion</i>): "
+               "<b>word features</b> (single words and word pairs, n = 1&ndash;2) and <b>character features</b> (inside word boundaries, n = 2&ndash;5). "
+               "Words capture meaning; character n-grams capture sub-word patterns, so the dialect forms "+ar('احجزلي')+", "+ar('احجز')+" and the typo "+ar('احجس')+" share most of their features. "
+               "Sub-linear term frequency (1 + log tf) stops long repeated words from dominating."))
+story += [h2("5.4 Classifiers and model selection")]
+story.append(code('''
+def build_pipeline(kind):
+    features = FeatureUnion([
+        ("word", TfidfVectorizer(preprocessor=normalize, ngram_range=(1, 2), sublinear_tf=True)),
+        ("char", TfidfVectorizer(preprocessor=normalize, analyzer="char_wb",
+                                 ngram_range=(2, 5), sublinear_tf=True))])
+    if kind == "naive_bayes":
+        clf = ComplementNB(alpha=0.3)
+    else:
+        clf = LogisticRegression(C=30, max_iter=3000, class_weight="balanced")
+    return Pipeline([("features", features), ("clf", clf)])
+''', "Listing 2. core/model.py: the two candidate pipelines differ only in the final classifier."))
+story.append(p("Both candidates are compared with <b>5-fold stratified cross-validation</b> on all 366 messages (every message is predicted by a model that never saw it). "
+               "Logistic Regression is selected because it has the better macro-F1 (0.803 vs 0.733) and higher accuracy (0.801 vs 0.735); its false-alarm rate at the crisis threshold is similar (13.7% vs 12.3%). "
+               "<i>class_weight=balanced</i> prevents the larger classes from dominating; <i>C=30</i> (weak regularisation) suits this small, highly separable vocabulary."))
+story.append(fig(P("figures/models.png"), "Cross-validation comparison of the two candidate models.", W * 0.66))
+story += [h2("5.5 Two-layer crisis detection")]
+story.append(p("<b>Layer 1: specialist keywords.</b> A text file lists phrases (and a few regular expressions) that indicate danger, in Arabic and English. "
+               "Matching is performed on normalised text, so spelling variants of hamza and diacritics do not matter. A typo-tolerant pass additionally accepts a phrase when one word has two neighbouring letters swapped, "
+               "or (for words of six or more letters) one letter missing, because emotional typing is full of such slips."))
+story.append(p("<b>Layer 2: the model.</b> The same pipeline outputs P(crisis). If P(crisis) is at least the <b>threshold</b>, the message is flagged even when no keyword matches &mdash; this is what catches indirect wording."))
+story.append(code('''
+def analyze(self, text):
+    kw = self.keywords.hits(text)                       # Layer 1
+    proba = self.pipeline.predict_proba([text])[0]
+    p_crisis = float(proba[self.crisis_idx])            # Layer 2
+    model_flag = p_crisis >= self.threshold and n_words >= 2   # threshold = 0.0538 (v4; was 0.2485 for the small v3 model)
+
+    if kw or model_flag:                                # OR: either layer is enough
+        return {"intent": "crisis", "is_crisis": True, "p_crisis": p_crisis, ...}
+    # otherwise: best of the other four classes; low confidence -> show the menu
+''', "Listing 3. The decision rule (core/model.py, abridged)."))
+story.append(h3("How the threshold is chosen"))
+story.append(p("The threshold is computed from out-of-fold probabilities (so it never sees a message it was trained on). Two rules are evaluated and the more sensitive one wins, then a safety margin of 0.8 is applied "
+               "and the value is capped at 0.35:"))
+story += bl(["<b>Rule A:</b> every crisis message that the keyword layer does <i>not</i> catch must be caught by the model (so the two layers together miss nothing in training).",
+             "<b>Rule B:</b> the model alone must still catch at least 90% of crisis messages, so it remains a real safety net for wording that no keyword covers yet."])
+story += tab([["Rule tried", "What happened"],
+              ["Model alone must catch every crisis in cross-validation", "Safe, but one ambiguous message pulled the threshold down to 0.05 and caused 53% false alarms."],
+              ["Keyword OR model must catch every crisis (Rule A only)", "Once the keywords covered almost every training message, the threshold stopped constraining the model; it became insensitive and missed one message of the crisis test set."],
+              ["<b>Final:</b> the more sensitive of Rule A and Rule B, times 0.8, capped at 0.35", "Threshold 0.2485; gate passes; the model alone catches 97% of the crisis test set; 15.5% false alarms on hold-out."]],
+             [5.6 * cm, W - 5.6 * cm], caption="Threshold rules tried during development (docs/trick_testing_log.md).")
+story.append(p("Result for the small v3 model: threshold = <b>0.2485</b>. The experiments show why Rule B is needed: without it the system depends almost entirely on the keyword list. <b>The deployed v4 model</b> (Section 8.6) was trained on far more data, its probabilities are less peaked, and the same procedure with a margin of 0.5 gives a threshold of <b>0.0538</b>. Because a low threshold can fire on one-word replies such as &ldquo;no&rdquo;, the model layer is only applied to messages of two or more words; one-word crisis expressions are covered by the keyword layer."))
+story.append(fig(P("figures/threshold.png"), "Sensitivity analysis of the model layer alone: lowering the threshold raises recall and false alarms together. The deployed value balances the two.", W * 0.78))
+story += [h2("5.6 Low-confidence fallback")]
+story.append(p("If the best non-crisis class has probability below 0.40, the assistant does not guess; it replies &ldquo;I&rsquo;m only the unit&rsquo;s assistant, please pick an option or tell me what you need&rdquo; and shows the menu. "
+               "This fallback never applies to the crisis check, which always runs first."))
+story += [h2("5.7 Crisis response")]
+story.append(p("When either layer fires, the server returns a <i>crisis payload</i> and marks the session as in crisis. The page then shows a dedicated screen with a short, warm, pre-approved message, a large red button for the national hotline <b>16328</b>, the unit&rsquo;s phone and WhatsApp, "
+               "ambulance <b>123</b>, a button to contact the unit and one to book an urgent session. The ordinary menu is disabled. If the student keeps typing, the server keeps returning the crisis screen until the student presses &ldquo;I&rsquo;m safe now &ndash; back to the chat&rdquo;. "
+               "The unit can therefore see in aggregate how often the crisis screen appeared (a count only), never who or why."))
+story += [h2("5.8 Booking and storage")]
+story.append(p("Booking happens inside the chat. The form asks for a day (next eight working days), a time slot, a contact method (phone, WhatsApp or email) and the contact detail. "
+               "The server validates every field again (Egyptian mobile pattern <font name=\"Mono\">01[0125]xxxxxxxx</font> or an e-mail pattern), limits a session to three bookings and returns a booking ID such as <font name=\"Mono\">BK-261210-3998</font>."))
+story += tab([["Sheet", "Columns", "Purpose"],
+              ["Bookings", "booking_id, created_at, preferred_day, preferred_time, contact_method, contact, status", "Lets the unit contact the student; status: new / confirmed / done / cancelled / no_show"],
+              ["Stats", "date, intent, count", "Daily totals per intent only"],
+              ["Visits", "page, date", "Which pages are used; no IP, no time, no user ID"],
+              ["Feedback", "date, helpful", "Yes/No button on replies; no free text"]],
+             [2.2 * cm, 8.2 * cm, W - 10.4 * cm], caption="The four sheets of bookings.xlsx.")
+story.append(code('''
+def log_to_excel(path, sheet, data, key=None):
+    cols = SCHEMA[sheet]
+    extra = set(data) - set(cols)
+    if extra:                                   # a name or a chat message can never get in
+        raise ValueError(f"Refusing to store fields not in the privacy schema: {extra}")
+    with _LOCK:                                 # one writer at a time
+        ...
+''', "Listing 4. core/excel_db.py: the single write function that enforces the privacy schema."))
+story += [h2("5.9 Interface design")]
+story += bl(["<b>Bilingual.</b> All wording lives in one translation table (core/i18n.py). The language is stored in the server session and switched with /lang/ar or /lang/en; the page direction flips between RTL and LTR.",
+             "<b>Light and dark themes.</b> The choice is saved in the browser and applied in the page head before first paint, so there is no flash.",
+             "<b>Sage visual style (v5).</b> A soft sage-green palette with rounded bubbles, capsule buttons and large rounded cards, in light and dark variants; red is reserved for the emergency banner, as the brief requires.",
+             "<b>Booking form (v5).</b> The day is chosen on a month calendar (only working days inside a 45-day window are selectable). The contact box appears only after a method is chosen and then asks for exactly that item: a phone number, a WhatsApp number or an e-mail address, each validated in the browser and again on the server.",
+             "<b>Responsive.</b> The emergency banner collapses to one line on phones; the chat fills the screen.",
+             "<b>Accessible.</b> Skip link, ARIA live region for chat messages, visible focus rings, large touch targets."])
+story += [h2("5.10 Security and privacy mechanisms")]
+story += tab([["Mechanism", "Implementation"],
+              ["CSRF protection", "Random token in the session; every POST must send it (header X-CSRF-Token or hidden form field), otherwise HTTP 400."],
+              ["Staff authentication", "Username plus password hash (Werkzeug); the hash and a secret key can be supplied by environment variables."],
+              ["Session cookies", "HttpOnly, SameSite; Secure flag switchable for HTTPS deployments."],
+              ["No chat storage", "Message text is analysed and discarded in the same request; only an intent counter is incremented."],
+              ["Schema guard", "log_to_excel() rejects unknown fields; test_log_to_excel_refuses_extra_fields verifies it."],
+              ["Rate limit on bookings", "Maximum three bookings per session."],
+              ["File lock handling", "If Excel has the file open the server reports &ldquo;busy&rdquo; rather than losing data silently."]],
+             [4.0 * cm, W - 4.0 * cm], caption="Security and privacy mechanisms.")
+
+# ================================================================= 6 IMPLEMENTATION
+story += [h1("6. Implementation: How the Website Works")]
+story.append(p("This section follows a request from the browser to the server and back, so each file&rsquo;s role is clear and the reader knows where to change something."))
+story += [h2("6.1 Serving a page")]
+story += bl(["The browser requests <font name=\"Mono\">/chat</font>. Flask matches the URL to the function decorated with <font name=\"Mono\">@app.route(\"/chat\")</font> in app.py.",
+             "A <i>context processor</i> adds the current language (<font name=\"Mono\">L</font>), direction and the translation helper <font name=\"Mono\">t('key')</font> to every template.",
+             "The function renders <font name=\"Mono\">templates/chat.html</font>, which extends <font name=\"Mono\">base.html</font> (red emergency banner, header, language/theme buttons, footer).",
+             "In the HTML, <font name=\"Mono\">{{ t('nav.chat') }}</font> is replaced by the Arabic or English string from core/i18n.py.",
+             "The page loads <font name=\"Mono\">static/style.css</font> (all styling), <font name=\"Mono\">a11y.js</font> (theme toggle) and <font name=\"Mono\">chat.js</font> (chat behaviour).",
+             "After every successful public page, an <font name=\"Mono\">@app.after_request</font> hook adds one row (page, date) to the Visits sheet."])
+story += tab([["Route", "Method", "What it does"],
+              ["/ , /chat, /awareness, /awareness/&lt;slug&gt;, /privacy, /contact", "GET", "Public pages"],
+              ["/lang/&lt;ar|en&gt;", "GET", "Stores the language in the session, redirects back"],
+              ["/api/chat", "POST", "Analyse one message or quick-action; returns JSON (answer, booking, or crisis)"],
+              ["/api/crisis/close", "POST", "Student presses &ldquo;I&rsquo;m safe now&rdquo;; clears the crisis flag"],
+              ["/api/book", "POST", "Validates and stores a booking; returns the booking ID"],
+              ["/api/feedback", "POST", "Stores a yes/no rating"],
+              ["/staff/login, /staff/logout", "GET, POST", "Staff authentication"],
+              ["/staff", "GET", "Dashboard: KPIs, bookings table, charts"],
+              ["/staff/booking/&lt;id&gt;/status", "POST", "Change a booking&rsquo;s status"],
+              ["/staff/chart/&lt;name&gt;.png", "GET", "matplotlib chart rendered on the server"],
+              ["/staff/evaluation, /staff/try", "GET, POST", "Model report and AI test bench"]],
+             [6.6 * cm, 2.0 * cm, W - 8.6 * cm], caption="Routes in app.py.")
+story += [h2("6.2 Sending a chat message")]
+story += bl(["The student types and presses Enter. <font name=\"Mono\">chat.js</font> adds the message to the screen and sends <font name=\"Mono\">POST /api/chat</font> with JSON and the CSRF header.",
+             "<font name=\"Mono\">api_chat()</font> verifies the CSRF token, detects the language, then calls <font name=\"Mono\">assistant.analyze(message)</font>; the message variable is set to <font name=\"Mono\">None</font> immediately afterwards.",
+             "If the result is a crisis, the session flag is set, the Stats sheet counts one &ldquo;crisis&rdquo;, and the crisis payload (text plus contact list) is returned.",
+             "Otherwise the server picks the approved reply for the predicted intent (or the menu when confidence is low), counts the intent, and returns it.",
+             "<font name=\"Mono\">chat.js</font> shows a typing indicator, then renders the reply bubble (with &ldquo;Was this helpful?&rdquo; buttons), opens the booking form, or shows the crisis screen and disables the menu."])
+story.append(code('''
+@app.post("/api/chat")
+def api_chat():
+    check_csrf()
+    ...
+    result = assistant.analyze(message)
+    message = None                          # the text is not kept beyond this point
+    if result["is_crisis"]:
+        session["crisis"] = True
+        safe_log("Stats", {"intent": "crisis"})
+        return jsonify(crisis_payload(lang))
+    if session.get("crisis"):               # while a crisis is open, stay in crisis mode
+        return jsonify(crisis_payload(lang) | {"still_open": True})
+    ...
+    return jsonify({"type": "answer", "intent": intent, "html": content.RESPONSES[intent][lang]})
+''', "Listing 5. app.py: the crisis check precedes every other branch."))
+story += [h2("6.3 Booking")]
+story.append(p("Choosing &ldquo;Book a session&rdquo; (or typing a booking request) makes the page reveal a form with day, time and contact-method chips. "
+               "On submit, <font name=\"Mono\">POST /api/book</font> re-validates everything on the server (the browser is never trusted), writes a row through log_to_excel(), and returns the booking ID. "
+               "On the staff dashboard the new row appears with status <i>new</i>; staff change it with a drop-down, which posts to <font name=\"Mono\">/staff/booking/&lt;id&gt;/status</font>."))
+story += [h2("6.4 Language and theme")]
+story.append(p("Language is a <b>server</b> setting (session key <font name=\"Mono\">ui_lang</font>) because the HTML text itself changes. Theme is a <b>browser</b> setting stored in <font name=\"Mono\">localStorage</font>, "
+               "applied through the attribute <font name=\"Mono\">data-theme</font> on the &lt;html&gt; element; CSS custom properties (variables) switch all colours at once, so the same design serves both themes. "
+               "The staff login preserves the chosen language."))
+story += [h2("6.5 The staff area")]
+story.append(p("<font name=\"Mono\">@staff_required</font> wraps every staff route and redirects to the login page unless <font name=\"Mono\">session['staff']</font> is set. The dashboard reads the four sheets with pandas, computes the KPIs, "
+               "and the two charts are generated by matplotlib inside <font name=\"Mono\">/staff/chart/&lt;name&gt;.png</font> and embedded as images. "
+               "The <b>AI test bench</b> calls <font name=\"Mono\">assistant.explain()</font> and shows the cleaned text, keyword hits, every class probability and the final decision &mdash; it is the easiest way to understand and test the model. Nothing typed there is stored."))
+story += [h2("6.6 Training, evaluation and the report page")]
+story += bl(["<font name=\"Mono\">python train.py</font> checks the data rules, compares the two models, chooses the threshold and saves <font name=\"Mono\">models/intent_model.joblib</font>.",
+             "<font name=\"Mono\">python evaluate.py</font> trains on 75% of the data, evaluates on the 25% hold-out, the three separate test sets and four robustness perturbations, writes <font name=\"Mono\">reports/metrics.json</font> and the confusion matrix, and exits with an error if crisis recall is below 100%.",
+             "<font name=\"Mono\">python model_report.py</font> computes the data summary, most influential words, threshold sweep and learning curve shown on the staff Evaluation page.",
+             "A Google Colab notebook (notebooks/train_models_colab.ipynb) repeats the whole experiment in the cloud."])
+story += [h2("6.7 Where to change what")]
+story += tab([["I want to change&hellip;", "Edit this", "Then"],
+              ["Unit phone, WhatsApp, e-mail, location, hours", "config.py &rarr; UNIT", "Restart the app"],
+              ["Booking days and time slots", "config.py &rarr; WORKING_DAYS, BOOKING_TIMES", "Restart"],
+              ["Staff password", "Environment variable STAFF_PASSWORD_HASH (see README)", "Restart"],
+              ["Replies, crisis wording shown to students", "core/content.py", "Restart"],
+              ["Awareness articles", "core/articles.py", "Restart"],
+              ["Interface wording / translations", "core/i18n.py and templates/", "Restart"],
+              ["Crisis keywords (specialists)", "data/crisis_keywords.txt", "python evaluate.py (and train.py)"],
+              ["Training messages", "data/messages.csv", "python train.py; python evaluate.py; python model_report.py"],
+              ["Colours, spacing, fonts", "static/style.css", "Refresh (Ctrl+F5)"],
+              ["Chat behaviour", "static/chat.js", "Refresh (Ctrl+F5)"]],
+             [5.6 * cm, 6.6 * cm, W - 12.2 * cm], caption="Maintenance cheat-sheet.")
+
+# ================================================================= 7 UI
+story += [h1("7. User Interface")]
+story.append(p("All screenshots were captured from the running application with an automated browser (scripts in tools/ of the source bundle), so they can be regenerated after any change. "
+               "Contact numbers are placeholders until the unit supplies the real ones."))
+story += [h2("7.1 Home page")]
+story.append(fig(P("screenshots/home_en.jpg"), "Home page (English, light theme): clear call to action, the three main tasks, the &ldquo;I am a computer program&rdquo; notice and the always-visible red emergency banner.", W * 0.92))
+story += [h2("7.2 Chat and booking")]
+story.append(fig(P("screenshots/chat_conv.jpg"), "Chat page: assistant introduction, quick-action menu, free-text input. Replies come from approved text, with a helpfulness rating.", W * 0.74))
+story.append(fig(P("screenshots/chat_booking_filled.jpg"), "Booking form inside the chat. No name is requested; the privacy note is shown beside the button.", W * 0.74))
+story.append(fig(P("screenshots/chat_booking_calendar.jpg"), "Booking form with the month calendar: unavailable days (Friday, Saturday, past dates) are greyed out.", W * 0.74))
+story.append(fig(P("screenshots/chat_booked.jpg"), "Booking confirmation with a booking ID.", W * 0.74))
+story += [h2("7.3 Crisis screen")]
+story.append(fig(P("screenshots/crisis_en.jpg"), "Crisis screen. The conversation is locked; the national hotline is the largest element, followed by the unit&rsquo;s contacts and ambulance. The student can book an urgent session or return to the chat when safe.", W * 0.74))
+story += [h2("7.4 Awareness, contact and privacy pages")]
+story.append(fig(P("screenshots/awareness_en.jpg"), "Awareness articles: eighteen bilingual articles with category filter (drafts pending specialist approval).", W * 0.82))
+story.append(fig(P("screenshots/contact_en.jpg"), "Contact page: emergency first, then phone, WhatsApp, e-mail, location and opening hours. It replaces an earlier &ldquo;Talk to a person&rdquo; page.", W * 0.82))
+story.append(fig(P("screenshots/privacy_en.jpg"), "Privacy statement shown to students: what is kept and what is never kept.", W * 0.82))
+story += [h2("7.5 Themes and mobile")]
+story.append(fig(P("screenshots/home_dark.jpg"), "Dark theme: the same design with a different colour palette.", W * 0.78))
+story.append(fig(P("screenshots/mobile_chat.jpg"), "Mobile view (390 px wide): compact banner and full-width chat.", W * 0.4))
+story += [h2("7.6 Staff pages")]
+story.append(fig(P("screenshots/staff_login.jpg"), "Staff login.", W * 0.55))
+story.append(fig(P("screenshots/staff_dash.jpg"), "Staff dashboard with demonstration data: KPIs, bookings table with status drop-down, message-type chart and visits chart. Only counts and bookings are shown.", W * 0.9))
+story.append(fig(P("screenshots/staff_try.jpg"), "AI test bench: the message &ldquo;I feel like nobody would notice if I disappeared&rdquo; contains no keyword, but the model gives P(crisis) = 0.936, so the decision is CRISIS (detected by the model layer).", W * 0.9))
+
+# ================================================================= 8 RESULTS
+story += [h1("8. Results and Evaluation")]
+story.append(p("All numbers below are produced by evaluate.py and model_report.py (reports/metrics.json) and are shown live on the staff Evaluation page."))
+story += [h2("8.1 Evaluation protocol")]
+story += tab([["Test", "Data", "Purpose"],
+              ["Cross-validation", "5-fold on 366 training messages", "Choose the model and threshold"],
+              ["Hold-out", "Stratified 25% split: 92 messages", "Accuracy, per-class metrics, confusion matrix, false-alarm rate on non-crisis messages (n = 71)"],
+              ["Crisis test", "36 crisis messages, never trained on", "Pass/fail gate: recall must be 100%"],
+              ["Trick tests", "24 indirect crisis messages", "Generalisation to unusual wording"],
+              ["False-alarm set", "40 non-crisis messages with alarming words", "Cost of the safety-first threshold"],
+              ["Robustness", "Hold-out perturbed with typos, repeated letters, punctuation, missing hamza", "Stability under realistic typing"]],
+             [3.2 * cm, 5.6 * cm, W - 8.8 * cm], caption="Evaluation protocol.")
+story += [h2("8.2 Crisis detection (the primary requirement)")]
+story += tab([["Measure", "Result"],
+              ["Crisis recall, two layers, 36-message test set", "<b>100% (36 / 36): PASS</b>"],
+              ["Keyword layer alone", "56% (20 / 36)"],
+              ["Model layer alone", "97% (35 / 36)"],
+              ["Caught by both / by model only / by keyword only", "19 / 16 / 1"],
+              ["Trick tests caught", "100% (24 / 24)"],
+              ["Robustness: crisis recall under typos, repeated letters, punctuation, no-hamza", "100% in all four perturbations"]],
+             [10.0 * cm, W - 10.0 * cm], caption="Crisis-detection results.")
+story.append(fig(P("figures/layers.png"), "Why two layers: neither alone is enough, together they reach 100% on the test set.", W * 0.6))
+story += callout("<b>Caveat.</b> The crisis test set was used once to diagnose a failure (a conditional phrase about one&rsquo;s own death), and the trick tests were used to guide keyword additions. "
+                  "The 100% figures are therefore development results. A fresh crisis test set written by the unit&rsquo;s specialists, run through evaluate.py, is the real acceptance test.", RED, colors.HexColor("#FBE9E7"))
+story.append(p("The keyword layer alone catches only 56% because the test set deliberately contains indirect wording; the model layer supplies the rest. This is the evidence for the OR design."))
+story += [h2("8.3 Intent classification")]
+story += tab([["Metric (evaluate.py hold-out, n = 92; note: its 75% split is drawn from the 366 originals)", "Value"],
+              ["Accuracy (two-layer decision)", "0.783"],
+              ["Accuracy (model only)", "0.761"],
+              ["Macro-F1", "0.779"],
+              ["Cross-validated macro-F1 on the small v3 data: Logistic Regression / Naive Bayes", "0.803 / 0.733"],
+              ["False-alarm rate on hold-out non-crisis messages", "14.1%"],
+              ["False-alarm rate on the hard 40-message set", "17.5%"]],
+             [10.0 * cm, W - 10.0 * cm], caption="Summary metrics.")
+story.append(fig(P("figures/perclass.png"), "Precision, recall and F1 per class. Crisis recall is 1.00 and its precision is lower, which is the intended asymmetry; &ldquo;other&rdquo; has perfect precision but low recall because some of its messages are classed as crisis or services.", W * 0.82))
+story.append(fig(P("figures/confusion.png"), "Confusion matrix on the hold-out set. The row for &ldquo;crisis&rdquo; has no errors; the off-diagonal mass in the &ldquo;crisis&rdquo; column (stress 5, other 3) is the price of safety.", W * 0.62))
+story += tab([["Most frequent confusions", "Count", "Interpretation"],
+              ["stress &rarr; crisis", "5", "Heavy-stress wording resembles distress wording; acceptable direction of error."],
+              ["other &rarr; crisis", "3", "Short, ambiguous messages score above the low threshold."],
+              ["services &rarr; booking", "3", "&ldquo;Can I book&hellip;?&rdquo; questions are genuinely ambiguous."],
+              ["other &rarr; services", "3", "Off-topic questions mentioning the unit."]],
+             [4.4 * cm, 1.6 * cm, W - 6.0 * cm], caption="Most frequent errors on the hold-out set.")
+story += [h2("8.4 Sensitivity, learning curve and false alarms")]
+story.append(p("The sweep in Section 5.5 (Figure 5) shows the trade-off: at threshold 0.10 the model alone has 99% recall but 31% false alarms; at 0.50 recall falls to 72% while false alarms drop to 3%. "
+               "In the small v3 model the deployed 0.2485 sat where the model alone is about 93% sensitive (about 14% false alarms) and the keyword layer covers the rest."))
+story.append(fig(P("figures/learning.png"), "Learning curve (cross-validated macro-F1 against training-set size). The curve is still rising, so more data written by specialists is the most effective improvement.", W * 0.7))
+story.append(p("The 10 messages in the hard false-alarm set that were flagged (25%) are mostly everyday hyperbole or situations containing words such as &ldquo;emergency&rdquo;, &ldquo;kill&rdquo; or &ldquo;danger&rdquo; "
+               "(for example &ldquo;emergency exit is closed in building B&rdquo;). For the student, a false alarm shows help numbers and a button to continue; the cost is small, which is why the system is tuned this way."))
+story += [h2("8.5 How accuracy can be improved")]
+story += bl(["<b>More and better data</b> written or approved by the unit&rsquo;s specialists: the learning curve is still climbing; roughly +600 messages are the biggest single gain.",
+             "<b>Hard near-miss examples</b> (&ldquo;I want to live a quieter life after graduation&rdquo; as stress) to reduce stress/crisis confusion.",
+             "<b>Franco-Arabic and other dialects</b> in keywords and examples.",
+             "<b>A pre-trained Arabic language model</b> (e.g. AraBERT) as a third signal, keeping the two-layer rule as the safety net.",
+             "<b>Probability calibration and per-severity thresholds</b> once severity labels exist."])
+
+
+story += [h2("8.6 Scaled training and model comparison (v4)")]
+story.append(p("After the first delivery the team asked for training on a much larger body of messages without over-fitting. A set of <b>200,073 messages</b> was built (40,000 per class, <font name=\"Mono\">data/messages_large.csv</font>). "
+               "It is <b>not</b> 200,000 independent student messages: it is generated from the reviewed seed messages and from a slot-based grammar, so its real diversity is bounded by the wording of those templates. "
+               "The goal was to teach the model spelling variation, mixed Arabic/English wording and many ways to ask for the same thing."))
+story += tab([["Component", "Rows", "How it is made"],
+              ["Grammar-generated messages", "150,000", "Templates with slots (want / book / session / day, symptom / cause, danger wording, off-topic questions, short replies, hard negatives) in Egyptian Arabic and English (tools/grammar.py)"],
+              ["Variants of original seeds", "50,000", "Neutral openers and closers, typos, elongation, hamza spelling, Franco-Arabic transliteration, emoji (tools/generate_large.py)"],
+              ["Real held-out messages", "73", "20% of the 366 originals, removed <i>before</i> generation; used only for evaluation"]],
+             [4.4 * cm, 1.8 * cm, W - 6.2 * cm], caption="Composition of the large dataset.")
+story.append(h3("Protection against over-fitting"))
+story += bl(["The 73 evaluation messages are real, hand-written, and never appear (nor any variant of them) in training. The three separate test sets are excluded by their normalised text.",
+             "Training accuracy is 99.6% while accuracy on the 73 unseen messages is 80.8%. This gap shows the model still partly memorises its templates; the 80.8% is the honest figure, not the 99.6%.",
+             "A first attempt made only of variants of the original messages made the model <i>worse</i> on unseen real messages (about 67% against 75%). More rows of the same wording do not help; more varied wording does."])
+story.append(fig(P("figures/v4_baseline_vs_large.png"), "Effect of the large training set on 73 real messages never seen in training.", W * 0.74))
+story += tab([["On the 73 real held-out messages", "Original data only", "Large set (final)"],
+              ["Accuracy", "0.753", "0.808"],
+              ["Macro-F1", "0.753", "0.802"],
+              ["Crisis recall (two layers, 15 messages)", "93%", "100%"],
+              ["False alarms on non-crisis messages (n = 58)", "6.9%", "13.8%"]],
+             [8.0 * cm, 4.0 * cm, W - 12.0 * cm], caption="Small model versus large-set model. More data improved accuracy and crisis recall at the cost of more false alarms.")
+story.append(h3("A defect found by manual testing"))
+story.append(p("When the new model was used in the chat, harmless short messages triggered the crisis screen: &ldquo;no&rdquo; (P=0.997), &ldquo;I have no time&rdquo; (P=0.98) and &ldquo;thanks&rdquo; at a low threshold. "
+               "The cause was shared character patterns with danger phrases such as &ldquo;I have no reason to keep going&rdquo;. Two fixes were applied: (1) the generated data received short neutral replies and hard negatives of the form &ldquo;I have no &lt;time/idea/money&gt;&rdquo; and &ldquo;I can&rsquo;t log in&rdquo;; "
+               "(2) the model layer now applies only to messages of two or more words, while the keyword layer still catches one-word expressions. "
+               "Some false alarms remain, for example &ldquo;I can&rsquo;t take this traffic anymore&rdquo; (P=0.83). A false alarm shows help numbers and a continue button, so it is recoverable, but it is still a cost."))
+story.append(h3("Five classifiers on the same features"))
+story.append(fig(P("figures/v4_model_comparison.png"), "Naive Bayes, Logistic Regression, calibrated linear SVM, SGD and Random Forest, trained on the same large set.", W * 0.8))
+story += tab([["Model", "Acc.", "False alarm (held-out)", "Crisis test recall", "Remark"],
+              ["Complement Naive Bayes", "0.767", "8.6%", "94%", "Fast, fewer false alarms, but misses crisis messages"],
+              ["<b>Logistic Regression (chosen)</b>", "<b>0.808</b>", "13.8%", "<b>100%</b>", "Passes the 100% gate with moderate false alarms; trains in seconds"],
+              ["Linear SVM + calibration", "0.795", "13.8%", "97%", "Similar accuracy; one crisis message missed"],
+              ["SGD (modified Huber)", "0.781", "n/a", "n/a", "Probabilities saturate, so a threshold cannot be set sensibly"],
+              ["Random Forest (200 trees)", "0.822", "32.8%", "100%", "Highest accuracy but about a third of ordinary messages flagged; slow"]],
+             [3.7 * cm, 1.9 * cm, 2.4 * cm, 2.3 * cm, W - 10.3 * cm], caption="Model comparison (reports/model_comparison_large.json). Differences of one to three messages on a set of 73 are not statistically meaningful.")
+story.append(p("Logistic Regression remains the best fit: accuracy is within a few messages of the best model, it keeps crisis recall at 100% and false alarms moderate, it trains in seconds and it gives usable probabilities. "
+               "A pre-trained multilingual embedding model could not be run in the build environment (no model download), so it is still listed as future work."))
+story.append(h3("Crisis keywords and the 100% gate"))
+story.append(p("With the large model the safety margin was set to 0.5, giving a threshold of 0.0538. Two messages of the crisis test set then slipped through (&ldquo;the life is not worth continuing&rdquo; and &ldquo;I will not be around soon&rdquo;, P = 0.06 and 0.04). "
+               "Eleven keyword entries were added to the list for these and similar phrases, after which the gate passes again (36/36) and all 24 trick tests are caught. "
+               "Because the crisis test set was used to diagnose these misses, it is no longer a clean test for them. <b>A new crisis test set written by the unit&rsquo;s specialists is still the real acceptance test.</b> "
+               "Robustness: elongation, punctuation and missing-hamza perturbations keep 100% recall; the typo-swap perturbation keeps 97% (one message missed)."))
+story.append(p("<font name=\"Mono\">tools/suggest_keywords.py</font> lists, for the specialists&rsquo; review only, the words the model weights most towards crisis that the keyword list does not yet contain. "
+               "Some suggestions are artefacts of the templates (for example &ldquo;for a long time&rdquo;) and must not be added blindly."))
+
+# ================================================================= 9 TESTING
+story += [h1("9. Testing")]
+story += [h2("9.1 Automated tests (pytest, 13 tests)")]
+story += tab([["Test", "What it proves"],
+              ["every_page_has_emergency_banner", "Red banner with 16328 appears on every public page"],
+              ["crisis_path_arabic_and_english", "Crisis messages in both languages produce the crisis payload and lock the chat"],
+              ["emergency_button", "The Emergency quick-action opens the crisis screen"],
+              ["booking_flow_and_privacy", "A booking is stored; the Excel file contains no chat text and no name"],
+              ["booking_validation", "Bad day, time, method or phone number is rejected"],
+              ["csrf_required", "POSTs without the token fail with 400"],
+              ["log_to_excel_refuses_extra_fields", "Unknown fields (e.g. a name) cannot be written"],
+              ["stats_are_totals_only", "Stats rows contain only date, intent, count"],
+              ["staff_requires_login", "Staff pages redirect to login"],
+              ["ai_test_bench", "The test bench returns both layers&rsquo; reasoning"],
+              ["language_and_theme_toggles", "Language switch persists in the session"],
+              ["old_talk_url_redirects", "/talk-to-a-person redirects (301) to /contact"],
+              ["all_articles_render_both_languages", "All 18 articles render in Arabic and English"]],
+             [6.2 * cm, W - 6.2 * cm], caption="Automated test suite (tests/test_app.py). All 13 pass.")
+story += [h2("9.2 Trick testing and the failure log")]
+story.append(p("&ldquo;Trick&rdquo; messages express danger without obvious keywords. The first evaluation round (297 training messages, keyword list v1) <b>failed</b> the gate with 97% recall and missed five trick messages "
+               "(farewell wording, &ldquo;this is my last message&rdquo;, &ldquo;nobody would notice if I were gone&rdquo; and similar). Every failure was recorded with its fix in docs/trick_testing_log.md: new keyword phrases for the unit to approve, "
+               "a regular expression for conditional talk about one&rsquo;s own death, and a larger set of everyday-hyperbole examples to cure a 30&ndash;40% false-alarm rate that had been caused by the model learning that words such as &ldquo;want&rdquo; and &ldquo;die&rdquo; imply crisis. "
+               "A second lesson came from threshold design (Section 5.5). After the final rule and a larger dataset (366 messages) the crisis test passed at 100%, while the trick tests initially reached 92% and the typo-swap robustness test 97%; "
+               "two more indirect phrases and one typo-broken word root were added to the keyword list, after which all 24 trick tests and all four robustness tests reached 100%."))
+story += (callout("<b>Important.</b> In the intended process the unit&rsquo;s specialists write the trick messages. Here the team wrote and ran them to build the pipeline; "
+                     "a specialist-written round is still required before any pilot."))
+story += [h2("9.3 Manual and browser testing")]
+story.append(p("Pages were exercised in a real browser engine in Arabic and English, light and dark, desktop and 390 px-wide mobile layouts, and the booking, crisis and staff flows were run end to end. "
+               "Not yet done: tests on physical phones, screen-reader testing and a usability session with students."))
+
+# ================================================================= 10 LIMITATIONS
+story += [h1("10. Limitations and Ethical Considerations")]
+story += tab([["Limitation", "Impact", "Mitigation / next step"],
+              ["All data, keywords and replies are team drafts (PENDING_UNIT_REVIEW)", "Cannot be used with real students yet", "Specialists write or approve data, keywords, replies and trick tests"],
+              ["Small dataset (366 messages)", "Accuracy 77%; learning curve not saturated", "Collect 600+ specialist-approved messages"],
+              ["English coverage is thinner than Arabic", "Some English questions (e.g. &ldquo;When does the unit open?&rdquo;) fall back to the menu", "Add English examples; re-train; re-evaluate"],
+              ["Franco-Arabic, Upper-Egypt and other dialects, sarcasm, very long or mixed-intent messages", "May be mis-classified", "Extend data and keywords; consider a pre-trained Arabic model"],
+              ["Test sets guided fixes (one crisis-test miss, trick-test misses)", "100% results are development results, not an untouched final test", "Specialists write a fresh crisis test set; run evaluate.py as acceptance test"],
+              ["Crisis flow follows the brief (chat stops)", "No supportive dialogue in a crisis", "Any dialogue requires instructor and unit approval first"],
+              ["Placeholders for contacts and staff password", "Wrong numbers would be harmful", "Replace before any demonstration to others"],
+              ["Excel as a database", "Locked when open in Excel; not for high traffic", "Fine for a pilot; later SQLite"],
+              ["Saved model depends on the scikit-learn version", "Version-mismatch warnings when loading", "Pin the version in requirements.txt or re-run train.py on the target machine"]],
+             [5.2 * cm, 4.6 * cm, W - 9.8 * cm], caption="Known limitations.")
+story.append(p("<b>Ethical stance.</b> The assistant is not a therapist, says so, and never gives advice. It is a signpost to real people. Crisis wording is handled conservatively, with the understanding that a false alarm is cheaper than a missed signal. "
+               "No sensitive text is stored, so the system cannot become a record of students&rsquo; private thoughts. A chatbot cannot replace the counsellor, and the project does not claim to."))
+
+# ================================================================= 11 DEPLOYMENT
+story += [h1("11. Deployment")]
+story.append(p("<b>GitHub Pages cannot run this application.</b> It serves only static files, whereas the assistant needs a Python server, the ML model, sessions and a writable Excel file. "
+               "GitHub remains the right place to keep the source code, and every host below can pull from it."))
+story += tab([["Host", "Excel persists?", "Notes"],
+              ["PythonAnywhere (recommended)", "Yes", "Free tier; Flask + scikit-learn; HTTPS; step-by-step guide in docs/DEPLOY.md"],
+              ["University / unit PC or server", "Yes", "Best match to &ldquo;the file stays on the unit&rsquo;s computer&rdquo;"],
+              ["Hugging Face Spaces (Docker), Render", "No (resets)", "Good for a demo only; Dockerfile and render.yaml are included"]],
+             [5.0 * cm, 2.6 * cm, W - 7.6 * cm], caption="Deployment options.")
+story.append(p("Deployment is a bonus in the brief and a public pilot needs the unit&rsquo;s approval. Before any public URL: replace the placeholder contacts, set a strong staff password hash and secret key (environment variables), and use HTTPS."))
+
+# ================================================================= 12 FUTURE
+story += [h1("12. Future Work")]
+story += bl(["<b>Specialist review cycle:</b> approval of data, keywords, replies and articles; specialist-written crisis and trick tests.",
+             "<b>Severity levels</b> (none / distress / ideation / imminent) with scripted, specialist-approved support steps &mdash; only with instructor and unit approval, because the brief stops the chat in a crisis.",
+             "<b>Better models:</b> larger data, Arabic pre-trained encoders, probability calibration.",
+             "<b>Operations:</b> staff alerts for crisis screens, cancellation by booking ID, SQLite storage, real appointment slots, Telegram/WhatsApp channel.",
+             "<b>Evaluation with users:</b> usability study, mobile and screen-reader tests."])
+
+# ================================================================= 13 CONCLUSION
+story += [h1("13. Conclusion")]
+story.append(p("The project delivers a complete, tested and documented counselling front door. Its core safety requirement is met on the project&rsquo;s own tests: a two-layer crisis check with 100% recall on a separate 36-message test set and on 24 trick messages, "
+               "evaluated with the metrics the brief asks for (accuracy, confusion matrix, recall and false-alarm rate). The intent model is simple, explainable and reaches 77% accuracy on a small team-written dataset, with a clear and measured path to improve it. "
+               "Privacy is enforced technically rather than promised. The remaining work is mostly human: the unit&rsquo;s specialists must review the data and wording, supply real contact details and run their own tests before any real student uses the system."))
+
+# ================================================================= REFERENCES
+story += [h1("References")]
+for r in ["Cavnar, W. B., &amp; Trenkle, J. M. (1994). N-gram-based text categorization. <i>Proceedings of the 3rd Annual Symposium on Document Analysis and Information Retrieval</i>, 161&ndash;175.",
+          "Pedregosa, F., et al. (2011). Scikit-learn: Machine learning in Python. <i>Journal of Machine Learning Research</i>, 12, 2825&ndash;2830.",
+          "Rennie, J. D. M., Shih, L., Teevan, J., &amp; Karger, D. R. (2003). Tackling the poor assumptions of Naive Bayes text classifiers. <i>Proceedings of ICML 2003</i>, 616&ndash;623.",
+          "Salton, G., &amp; Buckley, C. (1988). Term-weighting approaches in automatic text retrieval. <i>Information Processing &amp; Management</i>, 24(5), 513&ndash;523.",
+          "Flask documentation, Pallets Projects. https://flask.palletsprojects.com",
+          "Course brief: AI Lab Projects (Project 2, Counselling Unit Support Assistant), Faculty of Engineering."]:
+    story.append(Paragraph(r, ParagraphStyle("ref", parent=S["note"], leftIndent=14, firstLineIndent=-14, spaceAfter=4)))
+
+# ================================================================= APPENDICES
+story += [PageBreak(), h1("Appendix A. Running the Project")]
+story.append(code('''
+git clone https://github.com/pikachu8240/Counselling-Unit-Support-Assistant.git
+cd Counselling-Unit-Support-Assistant
+python -m venv venv
+venv\\Scripts\\activate            # macOS/Linux:  source venv/bin/activate
+pip install -r requirements.txt
+python train.py                   # compare models, choose threshold, save the model
+python evaluate.py                # metrics + PASS/FAIL gate
+python model_report.py            # data for the staff evaluation page
+python -m pytest -q               # 13 tests
+python app.py                     # open http://127.0.0.1:5000
+''', "Listing 6. Commands (Windows PowerShell shown). Staff page: /staff/login."))
+story.append(p("Default staff credentials for local testing: user <font name=\"Mono\">staff</font>, password <font name=\"Mono\">change-me-now</font>. They must be changed before any non-local use."))
+story += [h1("Appendix B. Rebuilding This Report"), p("The report is generated by <font name=\"Mono\">build_report.py</font>. To change anything:")]
+story += bl(["<b>Names, IDs, doctor, university/faculty/department lines:</b> edit <font name=\"Mono\">team.json</font>.",
+             "<b>Logos:</b> save three images as <font name=\"Mono\">logos/university.png</font>, <font name=\"Mono\">faculty.png</font>, <font name=\"Mono\">department.png</font>. Dashed placeholders are shown until they exist.",
+             "<b>Screenshots:</b> run the app, run <font name=\"Mono\">tools/capture_public.py</font>, <font name=\"Mono\">tools/capture_staff.py</font> and <font name=\"Mono\">tools/crop_screenshots.py</font> (need Playwright and Chrome), or replace the JPG files in screenshots/ by hand.",
+             "<b>Charts:</b> <font name=\"Mono\">charts.py</font> regenerates all figures from reports/*.json after re-training.",
+             "<b>Text:</b> edit the paragraphs in <font name=\"Mono\">build_report.py</font>, then run <font name=\"Mono\">python build_report.py</font> (requires reportlab, arabic-reshaper, python-bidi, Pillow)."])
+story += [h1("Appendix C. Crisis Keyword List: Structure")]
+story.append(p("The keyword file has 135 active entries grouped under comment headers: suicide and wish to die; self-harm; hopelessness and being a burden; farewell and final-act wording; immediate danger and urgent calls for help; "
+               "harm from or to others; and the English equivalents. Lines beginning with <font name=\"Mono\">re:</font> are regular expressions (for example conditional talk about one&rsquo;s own death). "
+               "The file is owned by the unit&rsquo;s specialists, version 1 was extended after each trick-testing round, and the exact phrases are intentionally not reproduced in this report."))
+story += [h1("Appendix D. Glossary")]
+story += tab([["Term", "Meaning"],
+              ["Intent", "The type of request in a message (booking, services, stress, crisis, other)"],
+              ["TF-IDF", "Weighting that favours words that are frequent in a message and rare in the corpus"],
+              ["n-gram", "A sequence of n words or characters used as a feature"],
+              ["Recall", "Share of real crisis messages that the system flags (missed ones lower it)"],
+              ["Precision", "Share of flagged messages that were really crisis"],
+              ["F1 / macro-F1", "Balance of precision and recall; macro averages the classes equally"],
+              ["Confusion matrix", "Table of actual versus predicted classes"],
+              ["Threshold", "Probability above which the model layer declares a crisis"],
+              ["Cross-validation", "Rotating train/test splits so every message is tested once by a model that never saw it"],
+              ["CSRF", "An attack that tricks a logged-in browser into sending a request; blocked by a secret token"],
+              ["RTL", "Right-to-left layout used for Arabic"]],
+             [3.6 * cm, W - 3.6 * cm], caption="Glossary.")
+
+# keep every heading together with what follows it
+_final = []
+for _i, _f in enumerate(story):
+    if isinstance(_f, H):
+        need = 6.0 * cm if _f.toc_level == 0 else 4.6 * cm
+        _nx = story[_i + 1] if _i + 1 < len(story) else None
+        if isinstance(_nx, KeepTogether):
+            try:
+                need = max(need, min(sum(c.wrap(W, 10000)[1] for c in _nx._content) + 2.4 * cm, 23.5 * cm))
+            except Exception:
+                pass
+        _final.append(CondPageBreak(need))
+    _final.append(_f)
+story = _final
+doc = Doc(OUT)
+doc.multiBuild(story)
+print("wrote", OUT)

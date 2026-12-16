@@ -1,0 +1,52 @@
+{
+  "ComplementNB": {
+    "acc_real_heldout": 0.7671232876712328,
+    "macroF1_real_heldout": 0.7603230103230103,
+    "threshold": 0.1855,
+    "crisis_recall_heldout": 1.0,
+    "false_alarm_heldout": 0.08620689655172414,
+    "crisis_test_recall": 0.9444444444444444,
+    "false_alarm_set": 0.15,
+    "train_seconds": 1
+  },
+  "LogisticRegression": {
+    "acc_real_heldout": 0.8082191780821918,
+    "macroF1_real_heldout": 0.8018536095777474,
+    "threshold": 0.0538,
+    "crisis_recall_heldout": 1.0,
+    "false_alarm_heldout": 0.13793103448275862,
+    "crisis_test_recall": 1.0,
+    "false_alarm_set": 0.175,
+    "train_seconds": 6
+  },
+  "LinearSVC+calibration": {
+    "acc_real_heldout": 0.7945205479452054,
+    "macroF1_real_heldout": 0.7878762999452654,
+    "threshold": 0.0569,
+    "crisis_recall_heldout": 1.0,
+    "false_alarm_heldout": 0.13793103448275862,
+    "crisis_test_recall": 0.9722222222222222,
+    "false_alarm_set": 0.225,
+    "train_seconds": 53
+  },
+  "SGD (modified_huber)": {
+    "acc_real_heldout": 0.7808219178082192,
+    "macroF1_real_heldout": 0.7798447204968945,
+    "threshold": 0.0,
+    "crisis_recall_heldout": 1.0,
+    "false_alarm_heldout": 1.0,
+    "crisis_test_recall": 1.0,
+    "false_alarm_set": 1.0,
+    "train_seconds": 5
+  },
+  "RandomForest(200)": {
+    "acc_real_heldout": 0.821917808219178,
+    "macroF1_real_heldout": 0.812922502334267,
+    "threshold": 0.0738,
+    "crisis_recall_heldout": 1.0,
+    "false_alarm_heldout": 0.3275862068965517,
+    "crisis_test_recall": 1.0,
+    "false_alarm_set": 0.475,
+    "train_seconds": 133
+  }
+}

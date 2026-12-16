@@ -28,7 +28,7 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.12"
           cache: pip
 
       - name: Did data or model code change?
@@ -41,7 +41,7 @@ jobs:
             CHANGED=$(git diff --name-only "$BEFORE" "${{ github.sha }}")
           fi
           echo "$CHANGED"
-          if echo "$CHANGED" | grep -Eq '^(data/|core/|train\.py|evaluate\.py|config\.py|requirements\.txt)'; then
+          if echo "$CHANGED" | grep -Eq '^(data/|core/|train\.py|train_large\.py|tools/grammar\.py|evaluate\.py|config\.py|requirements\.txt)'; then
             echo "retrain=true" >> "$GITHUB_OUTPUT"
           else
             echo "retrain=false" >> "$GITHUB_OUTPUT"
@@ -51,7 +51,7 @@ jobs:
         if: steps.changes.outputs.retrain == 'true'
         run: |
           pip install -r requirements.txt
-          python train.py
+          python train_large.py --save   # the shipped model: large generated set + real held-out check
           python evaluate.py || echo "GATE_FAILED=1" >> "$GITHUB_ENV"
           python -m pytest -q || echo "TESTS_FAILED=1" >> "$GITHUB_ENV"
 

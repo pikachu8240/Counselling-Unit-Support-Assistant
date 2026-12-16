@@ -1,0 +1,20 @@
+name: Build Windows EXE
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt pyinstaller
+      - run: >
+          pyinstaller --noconfirm --name CounsellingAssistant --onedir
+          --add-data "templates;templates" --add-data "static;static" --add-data "data;data"
+          --add-data "models;models" --add-data "reports;reports" --add-data "docs;docs"
+          --collect-submodules sklearn desktop_app.py
+      - uses: actions/upload-artifact@v4
+        with: { name: CounsellingAssistant-windows, path: dist/CounsellingAssistant }

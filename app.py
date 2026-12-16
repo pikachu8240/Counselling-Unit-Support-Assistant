@@ -107,7 +107,7 @@ def safe_log(sheet, data, **kw):
 
 def booking_days():
     days, d = [], date.today() + timedelta(days=1)
-    while len(days) < 8 and (d - date.today()).days <= config.BOOKING_DAYS_AHEAD:
+    while (d - date.today()).days <= config.BOOKING_DAYS_AHEAD:
         if d.weekday() in config.WORKING_DAYS:
             days.append({"value": d.isoformat(),
                          "label_ar": f"{AR_DAYS[d.weekday()]} {d.day}/{d.month}",
@@ -160,7 +160,8 @@ def awareness_article(slug):
     if not art:
         abort(404)
     related = [x for x in content.AWARENESS if x["slug"] in art.get("related", [])]
-    return render_template("article.html", a=art, related=related)
+    from core.articles import LINKS
+    return render_template("article.html", a=art, related=related, links=LINKS)
 
 
 @app.route("/privacy")
@@ -299,18 +300,23 @@ def staff_login():
         check_csrf()
         if (request.form.get("username") == config.STAFF_USERNAME and
                 check_password_hash(config.STAFF_PASSWORD_HASH, request.form.get("password", ""))):
+            keep = {k: session[k] for k in ("ui_lang", "lang") if k in session}
             session.clear()
+            session.update(keep)                  # keep the chosen language after login
             session["staff"] = True
             session.permanent = True
             nxt = request.args.get("next", "")
             return redirect(nxt if nxt.startswith("/staff") else url_for("staff_dashboard"))
-        error = "اسم المستخدم أو كلمة المرور غير صحيحة"
+        error = ("اسم المستخدم أو كلمة المرور غير صحيحة" if ui_lang() == "ar"
+                 else "Incorrect username or password")
     return render_template("staff/login.html", error=error)
 
 
 @app.route("/staff/logout")
 def staff_logout():
+    keep = {k: session[k] for k in ("ui_lang", "lang") if k in session}
     session.clear()
+    session.update(keep)
     return redirect(url_for("index"))
 
 

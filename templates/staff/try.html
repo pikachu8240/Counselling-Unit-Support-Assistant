@@ -1,23 +1,23 @@
 {% extends "base.html" %}
-{% block title %}جرّب الذكاء الاصطناعي{% endblock %}
+{% block title %}{{ b('جرّب الذكاء الاصطناعي', 'AI test bench') }}{% endblock %}
 {% block content %}
 <section class="page wide">
   <div class="staff-head">
-    <h1>جرّب الذكاء الاصطناعي</h1>
+    <h1>{{ b('جرّب الذكاء الاصطناعي', 'AI test bench') }}</h1>
     <div>
-      <a class="btn ghost small" href="{{ url_for('staff_evaluation') }}">تقييم النموذج</a>
-      <a class="btn ghost small" href="{{ url_for('staff_dashboard') }}">لوحة الموظفين</a>
+      <a class="btn ghost small" href="{{ url_for('staff_evaluation') }}">{{ b('تقييم النموذج', 'Model evaluation') }}</a>
+      <a class="btn ghost small" href="{{ url_for('staff_dashboard') }}">{{ b('لوحة الموظفين', 'Staff dashboard') }}</a>
     </div>
   </div>
-  <p class="muted">اكتب أي رسالة وشوف إزاي الطبقتين بيقرروا. اللي بتكتبه هنا مش بيتحفظ ومش بيتحسب في الإحصائيات.</p>
+  <p class="muted">{{ b('اكتب أي رسالة وشوف إزاي الطبقتين بيقرروا. اللي بتكتبه هنا مش بيتحفظ ومش بيتحسب في الإحصائيات.', 'Type any message and see how the two layers decide. Nothing typed here is stored or counted in the statistics.') }}</p>
 
   <form method="post" class="form">
     <input type="hidden" name="csrf" value="{{ csrf_token() }}">
-    <label class="field"><span>الرسالة</span>
-      <input name="message" value="{{ text }}" dir="auto" required autofocus placeholder="مثال: الامتحان ده هيموتني">
+    <label class="field"><span>{{ b('الرسالة', 'Message') }}</span>
+      <input name="message" value="{{ text }}" dir="auto" required autofocus placeholder="{{ b('مثال: الامتحان ده هيموتني', 'e.g. I want to book a session') }}">
     </label>
     <div class="row" style="flex-wrap:wrap">
-      <button class="btn primary" type="submit">حلّل الرسالة</button>
+      <button class="btn primary" type="submit">{{ b('حلّل الرسالة', 'Analyse message') }}</button>
       {% for ex in examples %}
       <button class="btn ghost small" type="submit" name="message" value="{{ ex }}" formnovalidate>{{ ex }}</button>
       {% endfor %}
@@ -28,29 +28,29 @@
   {% set d = result.decision %}
   <div class="gate {{ 'fail' if d.is_crisis else 'pass' }}" style="margin-top:1.2rem">
     {% if d.is_crisis %}
-      <b>القرار: أزمة</b>. اكتشفتها طبقة: <b>{{ {'keyword':'الكلمات','model':'الموديل','both':'الطبقتين'}[d.layer] }}</b>، وهيظهر للطالب 16328 وأرقام الوحدة.
+      <b>{{ b('القرار: أزمة', 'Decision: CRISIS') }}</b>. {{ b('اكتشفتها طبقة:', 'Detected by layer:') }} <b>{{ {'keyword':b('الكلمات','keywords'),'model':b('الموديل','model'),'both':b('الطبقتين','both layers')}[d.layer] }}</b>{{ b('، وهيظهر للطالب 16328 وأرقام الوحدة.', '. The student will see 16328 and the unit numbers.') }}
     {% else %}
-      <b>القرار: {{ d.intent }}</b> (ثقة {{ '%.0f'|format(d.confidence*100) }}%){% if d.low_confidence %}. الثقة قليلة، فهيظهر للطالب القائمة{% endif %}
+      <b>{{ b('القرار:', 'Decision:') }} {{ d.intent }}</b> ({{ b('ثقة', 'confidence') }} {{ '%.0f'|format(d.confidence*100) }}%){% if d.low_confidence %}{{ b('. الثقة قليلة، فهيظهر للطالب القائمة', '. Confidence is low, so the student is shown the menu') }}{% endif %}
     {% endif %}
   </div>
 
   <div class="two">
     <div class="box">
-      <h2>1. تنضيف النص</h2>
+      <h2>{{ b('1. تنضيف النص', '1. Text cleaning') }}</h2>
       <p dir="auto"><code>{{ result.normalized }}</code></p>
-      <p class="muted">اللغة: {{ result.language }}. الهمزات والتشكيل والحروف المكررة والعلامات بتتوحّد قبل أي حاجة.</p>
-      <h2>2. الطبقة الأولى: الكلمات</h2>
+      <p class="muted">{{ b('اللغة', 'Language') }}: {{ result.language }}. {{ b('الهمزات والتشكيل والحروف المكررة والعلامات بتتوحّد قبل أي حاجة.', 'Hamza variants, diacritics, repeated letters and punctuation are normalised first.') }}</p>
+      <h2>{{ b('2. الطبقة الأولى: الكلمات', '2. Layer 1: keywords') }}</h2>
       {% if result.keyword_hits %}
-        <p style="color:var(--danger)"><b>لقت كلمات أزمة:</b></p>
+        <p style="color:var(--danger)"><b>{{ b('لقت كلمات أزمة:', 'Crisis keywords found:') }}</b></p>
         <ul>{% for k in result.keyword_hits %}<li dir="auto"><code>{{ k }}</code></li>{% endfor %}</ul>
-      {% else %}<p>مفيش كلمات من قائمة الأخصائيين.</p>{% endif %}
+      {% else %}<p>{{ b('مفيش كلمات من قائمة الأخصائيين.', 'No words from the specialists\' list.') }}</p>{% endif %}
     </div>
     <div class="box">
-      <h2>3. الطبقة التانية: الموديل</h2>
-      <p>P(crisis) = <b>{{ result.p_crisis }}</b>، والحد (threshold) = {{ result.threshold }}، يعني
-        {% if result.model_says_crisis %}<b style="color:var(--danger)">أزمة</b>{% else %}أقل من الحد{% endif %}</p>
+      <h2>{{ b('3. الطبقة التانية: الموديل', '3. Layer 2: model') }}</h2>
+      <p>P(crisis) = <b>{{ result.p_crisis }}</b>، {{ b('والحد (threshold)', 'threshold') }} = {{ result.threshold }}, {{ b('يعني', 'so') }}
+        {% if result.model_says_crisis %}<b style="color:var(--danger)">{{ b('أزمة', 'crisis') }}</b>{% else %}{{ b('أقل من الحد', 'below the threshold') }}{% endif %}</p>
       <table>
-        <thead><tr><th>Class</th><th>الاحتمال</th><th></th></tr></thead>
+        <thead><tr><th>Class</th><th>{{ b('الاحتمال', 'Probability') }}</th><th></th></tr></thead>
         <tbody>
         {% for c, p in result.probabilities.items() %}
           <tr><td>{{ c }}</td><td>{{ '%.3f'|format(p) }}</td>
@@ -58,7 +58,7 @@
         {% endfor %}
         </tbody>
       </table>
-      <p class="muted">القاعدة: أزمة لو الكلمات لقت حاجة <b>أو</b> P(crisis) ≥ الحد. غير كده، بياخد أعلى class من الأربعة التانيين.</p>
+      <p class="muted">{{ b('القاعدة: أزمة لو الكلمات لقت حاجة', 'Rule: crisis if the keywords match') }} <b>{{ b('أو', 'OR') }}</b> P(crisis) ≥ {{ b('الحد', 'threshold') }}. {{ b('غير كده، بياخد أعلى class من الأربعة التانيين.', 'Otherwise the highest of the other four classes is used.') }}</p>
     </div>
   </div>
   {% endif %}
