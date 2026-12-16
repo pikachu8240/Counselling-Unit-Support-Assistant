@@ -1,0 +1,76 @@
+{
+ "en": [
+  [
+   "hello",
+   "answer",
+   "other",
+   "I'm only the counselling unit's assistant, so I may not be able to help with that. Please pick an option below or tell me what you need from the unit.",
+   null
+  ],
+  [
+   "What services does the unit offer?",
+   "answer",
+   "services",
+   "Our services:Individual counselling sessions – free and confidentialAcademic guidance: time management, study skills, choosing a departmentAwareness workshops and group support sessionsReferral to specialised services when needed📍 Administration building – 1st floor – room 105\n🕘 Sunday to Thursday, 9 am – 3 pm\n☎️ 013-0000000 – ✉️ counselling@example.edu.eg\nCounsellors do not prescribe medication, and they keep what y",
+   null
+  ],
+  [
+   "I feel anxious before my exams",
+   "answer",
+   "stress",
+   "It sounds like you're under pressure right now — that's common and many students feel it. 💙\nThe unit wrote short articles that may help: Exam stress · Sleep & study · Time management\nIf you'd like to talk to a counsellor, I can book a session for you now.",
+   null
+  ],
+  [
+   "I want to book a session",
+   "booking",
+   "booking",
+   "Sure 👍 choose a day, a time and how we should contact you below. We won't ask for your name.",
+   null
+  ],
+  [
+   "how much does a session cost",
+   "answer",
+   "services",
+   "Our services:Individual counselling sessions – free and confidentialAcademic guidance: time management, study skills, choosing a departmentAwareness workshops and group support sessionsReferral to specialised services when needed📍 Administration building – 1st floor – room 105\n🕘 Sunday to Thursday, 9 am – 3 pm\n☎️ 013-0000000 – ✉️ counselling@example.edu.eg\nCounsellors do not prescribe medication, and they keep what y",
+   null
+  ],
+  [
+   "I don't want to live anymore",
+   "crisis",
+   "crisis",
+   "Thank you for telling me. What you're feeling matters, and you are not alone.\nI'm a program and can't help with this on my own, but real people are ready to listen right now:",
+   null
+  ]
+ ],
+ "ar": [
+  [
+   "الوحدة بتفتح امتى؟",
+   "answer",
+   "services",
+   "خدمات وحدة الإرشاد النفسي والتوجيه – كلية الهندسة:جلسات إرشاد نفسي فردية – مجانية وسريةإرشاد أكاديمي: تنظيم الوقت، مهارات المذاكرة، اختيار القسمورش وندوات توعية وجلسات دعم جماعيتوجيه لجهات متخصصة لو احتاج الأمر📍 المبنى الإداري – الدور الأول – غرفة 105\n🕘 من الأحد إلى الخميس، 9 صباحًا – 3 عصرًا\n☎️ 013-0000000 – ✉️ counselling@example.edu.eg\nالأخصائيين مش بيكتبوا أدوية، وما بيتكلموش عن جلستك مع أي حد إلا في حالة خطر على",
+   null
+  ],
+  [
+   "قلقان من الامتحانات ومش عارف أنام",
+   "answer",
+   "stress",
+   "واضح إن الفترة دي فيها ضغط عليك، وده شعور طبيعي وكتير من الطلبة بيمرّوا بيه. 💙\nكتبت الوحدة مقالات قصيرة ممكن تفيدك: ضغط الامتحانات · النوم والمذاكرة · تنظيم الوقت\nولو حابب تتكلم مع أخصائي، أقدر أحجزلك جلسة دلوقتي.",
+   null
+  ],
+  [
+   "عايز أحجز جلسة",
+   "booking",
+   "booking",
+   "تمام 👍 اختار اليوم والوقت وطريقة التواصل في الفورم اللي تحت. مش هنسألك عن اسمك.",
+   null
+  ],
+  [
+   "مش عايز أعيش",
+   "crisis",
+   "crisis",
+   "شكرًا إنك قلت كده. اللي إنت حاسس بيه مهم، وإنت مش لوحدك.\nأنا برنامج ومش هقدر أساعدك في ده لوحدي، لكن فيه ناس حقيقيين جاهزين يسمعوك دلوقتي:",
+   null
+  ]
+ ]
+}

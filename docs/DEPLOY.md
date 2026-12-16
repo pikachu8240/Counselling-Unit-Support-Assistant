@@ -13,7 +13,6 @@ GitHub **is** useful as the source of the code: every host below can pull direct
 | Host | Cost | Keeps `bookings.xlsx`? | Notes |
 |---|---|---|---|
 | **PythonAnywhere** (recommended, named in the brief) | free tier | ✅ yes (persistent disk) | simplest for Flask + scikit-learn; HTTPS included |
-| Hugging Face Spaces (Docker) | free | ❌ resets on restart | uses the `Dockerfile` (port 7860) |
 | Render | free | ❌ ephemeral disk | uses `render.yaml`; sleeps when idle |
 | Unit's own PC / university server | – | ✅ | matches the "file stays on the unit's computer" rule best |
 

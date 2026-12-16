@@ -1,0 +1,12 @@
+{
+  "university": "Benha University",
+  "faculty": "Faculty of Engineering",
+  "department": "Department of ____________________",
+  "course": "Artificial Intelligence",
+  "doctor": "",
+  "date": "December 2026",
+  "students": [
+    {"name": "", "id": ""}, {"name": "", "id": ""}, {"name": "", "id": ""},
+    {"name": "", "id": ""}, {"name": "", "id": ""}, {"name": "", "id": ""}
+  ]
+}

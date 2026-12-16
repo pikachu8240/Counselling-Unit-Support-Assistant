@@ -5,11 +5,11 @@ from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 import numpy as np
 import os
 HERE=os.path.dirname(os.path.abspath(__file__))
-R=os.environ.get("REPORTS_DIR", os.path.join(HERE,"..","Counselling-Unit-Support-Assistant","reports"))+os.sep   # folder with metrics.json, model_report.json, model_selection.json
+R=os.environ.get("REPORTS_DIR", os.path.join(HERE,"..","..","..","reports"))+os.sep   # folder with metrics.json, model_report.json, model_selection.json
 M=json.load(open(R+"metrics.json")); MR=json.load(open(R+"model_report.json")); MS=json.load(open(R+"model_selection.json"))
 TEAL="#11705F"; DARK="#2B2118"; CREAM="#FAF6EE"; RED="#B3261E"; AMB="#D98E04"; GREY="#6B7280"; LT="#E3F1EE"
 plt.rcParams.update({"font.family":"DejaVu Sans","font.size":11,"axes.spines.top":False,"axes.spines.right":False,"axes.edgecolor":"#999","axes.titleweight":"bold"})
-O=os.path.join(HERE,"figures")+os.sep
+O=os.path.join(HERE,"..","..","figures")+os.sep
 def save(n): plt.tight_layout(); plt.savefig(O+n,dpi=200,facecolor="white"); plt.close()
 
 # 1 class distribution

@@ -21,7 +21,7 @@ S = {
     "em.need": ("محتاج مساعدة دلوقتي؟", "Need help right now?"),
     "em.hotline": ("الخط الساخن", "Hotline"),
     "em.unit": ("الوحدة", "Unit"),
-    "em.contact": ("تواصل مع الوحدة", "Contact the unit"),
+    "em.contact": ("كلّم شخص", "Talk to a person"),
     "em.aria": ("أرقام الطوارئ", "Emergency contacts"),
     "toggle.lang": ("English", "العربية"),
     "toggle.lang.title": ("Switch to English", "التبديل للعربية"),

@@ -13,6 +13,15 @@ diagnoses and never gives treatment advice.
 > ولو الطالب كتب حاجة فيها خطر بيقفل الشات ويعرض 16328 وأرقام الوحدة. الموديل Logistic Regression متدرب على داتا كبيرة
 > (~200 ألف تنويعة متولدة + 366 رسالة أصلية)، وفيه قايمة كلمات حساسة كطبقة أولى. التفاصيل كلها تحت.
 
+### Deliverables
+
+| Item | File |
+|---|---|
+| Technical report (English, 61 pages, Times 12, IEEE-style) | [`docs/report/Technical_Report.pdf`](docs/report/Technical_Report.pdf) |
+| Presentation draft (18 slides, animated, demo video embedded) | [`docs/presentation/Presentation.pptx`](docs/presentation/Presentation.pptx) |
+| 1080p demo video of the running site (70 s) | [`docs/demo/Demo_1080p.mp4`](docs/demo/Demo_1080p.mp4) |
+| Data card · model card · privacy statement · trick-testing log · deploy guide | [`docs/`](docs/) |
+
 **Contents:** [Status vs. the brief](#1-status-against-the-instructors-brief) · [Student journey](#2-how-it-works-the-students-side) · [Staff side](#3-the-staff-side) · [The AI](#4-the-ai-models-training-and-results) · [Sensitive words](#5-crisis-keywords-the-sensitive-words) · [Data](#6-data) · [Privacy](#7-privacy-and-the-excel-file) · [Run / deploy / .exe](#8-run-deploy-build-an-exe) · [Repo map](#9-repository-map) · [Open items](#10-what-is-still-open-honest-list)
 
 ---
@@ -24,7 +33,7 @@ Source: `AI_Lab_Projects.pdf`, Project 2. **Overall: about 90% of the technical 
 | Brief requirement | Status | Where |
 |---|---|---|
 | Flask app, runs with `python app.py` (welcome, chat with menu + free text, booking form, awareness pages, staff login page) | ✅ | `app.py`, `templates/` |
-| Red emergency banner on every page (unit phone, 16328, "talk to a person" link) | ✅ (link text is "Contact the unit") | `templates/base.html` |
+| Red emergency banner on every page (unit phone, 16328, "talk to a person" link) | ✅ | `templates/base.html` |
 | Intent classifier, 5 classes, Naive Bayes vs Logistic Regression | ✅ | `core/model.py`, `train.py`, `tools/compare_models.py` |
 | Two-layer crisis check (keywords OR model), threshold chosen so no crisis is missed | ✅ | `core/crisis.py`, `core/model.py` |
 | ≥ 250 training messages, ≥ 40 per class | ✅ 366 seeds (+ ~200k generated) | `data/messages.csv`, `data/messages_large.csv` |
@@ -33,7 +42,7 @@ Source: `AI_Lab_Projects.pdf`, Project 2. **Overall: about 90% of the technical 
 | "Trick" testing, every failure recorded and fixed | ✅ 24 messages, log kept | `data/trick_tests.csv`, `docs/trick_testing_log.md` |
 | `bookings.xlsx`: Bookings, Stats, Visits; no names, no chat text; stays on the unit's PC | ✅ | `core/excel_db.py` |
 | One-page privacy statement | ✅ | `docs/privacy_statement.md`, `/privacy` |
-| Presentation showing the full crisis path and a normal booking | 🟡 draft slides + demo script (slides not yet refreshed with the newest numbers) | `docs/presentation_demo_script.md` |
+| Presentation showing the full crisis path and a normal booking | ✅ slides + 1080p demo video (names, logos and doctor to be added) | `docs/presentation/`, `docs/demo/` |
 | Data card, flowchart, evaluation page, dashboard | ✅ | `docs/data_card.md`, `docs/conversation_flowchart.png`, `/staff/evaluation`, `/staff` |
 | Delivered as one ZIP | ✅ (download the repo as ZIP, or the release ZIP) | |
 | Training data written or approved by the specialists; crisis examples only by specialists | 🔴 **all data are team drafts** (`PENDING_UNIT_REVIEW`) | needs the unit |
@@ -199,7 +208,7 @@ How matching works (`core/crisis.py`): text is normalised first, so hamza/diacri
 | `data/false_alarm_test.csv` | 40 | everyday sentences containing scary words |
 | `data/crisis_keywords.txt` | 135 active | Layer 1 list |
 
-Full description: `docs/data_card.md`. Model card: `docs/model_card.md`. How the AI is explained in plain words: `docs/ai_explained.md`.
+Full description: `docs/data_card.md`. Model card: `docs/model_card.md`.
 
 ---
 
@@ -242,11 +251,9 @@ Replace the placeholder unit contacts in `config.py` (`UNIT = {...}`).
 
 **Windows .exe.** An .exe can only be built on Windows. Two ways: run `build_exe.bat` on a Windows PC, or use GitHub: *Actions → "Build Windows EXE" → Run workflow*; the `CounsellingAssistant` folder (containing the `.exe`) appears as a downloadable artifact. (Not yet test-run on Windows.)
 
-**Deploy.** `gunicorn wsgi:application` / `Dockerfile` / `render.yaml`; see `docs/DEPLOY.md`. GitHub Pages cannot run Flask; PythonAnywhere is recommended because it keeps the Excel file. **Deploy only with the unit's approval** (brief).
+**Deploy.** `gunicorn wsgi:application` (entry point `wsgi.py`); see `docs/DEPLOY.md`. GitHub Pages cannot run Flask; PythonAnywhere is recommended because it keeps the Excel file. **Deploy only with the unit's approval** (brief).
 
 **Edit the look.** Everything visual is in `static/style.css` (colour tokens at the top, light and dark), `static/chat.js` (chat, booking, calendar) and `templates/`.
-
-**Automation.** Every push to `main` runs `.github/workflows/update-project.yml`: it retrains and re-evaluates when data or model code changed, runs the tests, and rebuilds `Counselling-Unit-Support-Assistant.md` (stats, results, file inventory and a dated change log).
 
 ---
 
@@ -262,15 +269,15 @@ train.py              small baseline (NB vs LR, 5-fold CV)
 evaluate.py           metrics, confusion matrix, crisis gate, robustness
 core/                 text_clean.py · crisis.py (Layer 1) · model.py (Layer 2) · content.py · articles.py · i18n.py · excel_db.py
 data/                 seed messages, large generated set, three test sets, keyword list
-tools/                generate_large.py · grammar.py · compare_models.py · suggest_keywords.py · build_project_md.py
+tools/                generate_large.py · grammar.py · compare_models.py · suggest_keywords.py
 reports/              metrics.json, large_training.json, model_comparison_large.json, confusion matrix, per-message results
 templates/ static/    pages, CSS, JavaScript, fonts (Readex Pro, self-hosted)
-docs/                 data card, model card, privacy statement, flowchart, trick-testing log, deploy guide, demo script,
-                      screenshots/, figures/, report/Technical_Report.pdf (+ build script)
+docs/                 data card, model card, privacy statement, flowchart, trick-testing log, deploy guide,
+                      screenshots/, figures/, demo/ (video), presentation/, report/ (PDF + source to rebuild it)
 tests/                13 pytest tests
 ```
 
-**Technical report (English, 39 pages):** [`docs/report/Technical_Report.pdf`](docs/report/Technical_Report.pdf): abstract, introduction, requirements, architecture, methodology, implementation, results, testing, limitations, deployment, references.
+**Technical report (English, 61 pages):** abstract, introduction, contents, lists of figures and tables, requirements, architecture, methodology, code walk-through, user journeys (student and staff) with real transcripts, the crisis keywords, results, testing, limitations, deployment, references. Rebuild: `pip install reportlab arabic-reshaper python-bidi matplotlib pillow python-pptx` then `python docs/report/source/build_report.py` (names, doctor and logos: `docs/report/source/team.json`, `logos/`) and `python docs/report/source/build_slides.py` for the slides.
 
 ---
 
@@ -283,7 +290,7 @@ tests/                13 pytest tests
 * The generated 200k set has limited real diversity; real, specialist-reviewed messages would help more than more templates.
 * Awareness links (WHO, NHS) were not verified from the build server; check them before submitting.
 * Not tested on physical phones, with a screen reader, or with real students. The `.exe` and the `.bat` launcher are untested on Windows.
-* Presentation slides need the newest screenshots and numbers; team names, logos and the doctor's name go into the report source (`docs/report`).
+* Team names, logos and the doctor's name are placeholders in the report and slides (`docs/report/source/team.json`, `docs/report/source/logos/`).
 * The 6-person "v2" ideas (dialogue during a crisis, agent, severity levels) are future work and out of scope: the brief says the chat stops in a crisis.
 
 *Disclaimer: this is a student project. It is not a medical device and does not replace the unit's specialists.*

@@ -1,8 +1,6 @@
 name: Build Windows EXE
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
 jobs:
   build:
     runs-on: windows-latest
@@ -14,7 +12,7 @@ jobs:
       - run: >
           pyinstaller --noconfirm --name CounsellingAssistant --onedir
           --add-data "templates;templates" --add-data "static;static" --add-data "data;data"
-          --add-data "models;models" --add-data "reports;reports" --add-data "docs;docs"
+          --add-data "models;models" --add-data "reports;reports"
           --collect-submodules sklearn desktop_app.py
       - uses: actions/upload-artifact@v4
         with: { name: CounsellingAssistant-windows, path: dist/CounsellingAssistant }

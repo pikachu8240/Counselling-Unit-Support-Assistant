@@ -24,8 +24,12 @@ from bidi.algorithm import get_display
 from PIL import Image as PILImage
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-P = lambda *a: os.path.join(HERE, *a)
-OUT = P("Technical_Report.pdf")
+REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+def P(*a):   # figures/screenshots live in docs/, crisis keywords in data/ of the repo
+    if a and a[0].split("/")[0] in ("figures", "screenshots"): return os.path.join(REPO, "docs", *a)
+    if a and a[0].split("/")[0] == "data": return os.path.join(REPO, *a)
+    return os.path.join(HERE, *a)
+OUT = os.path.join(REPO, "docs", "report", "Technical_Report.pdf")
 TEAM = json.load(open(P("team.json"), encoding="utf-8"))
 
 # ---------------------------------------------------------------- fonts / colours
@@ -35,10 +39,10 @@ def reg(name, *cands):
         if os.path.exists(c):
             pdfmetrics.registerFont(TTFont(name, c)); return
     raise SystemExit("font missing for " + name)
-reg("Body", FD + "liberation/LiberationSans-Regular.ttf", "C:/Windows/Fonts/arial.ttf")
-reg("Body-B", FD + "liberation/LiberationSans-Bold.ttf", "C:/Windows/Fonts/arialbd.ttf")
-reg("Body-I", FD + "liberation/LiberationSans-Italic.ttf", "C:/Windows/Fonts/ariali.ttf")
-reg("Body-BI", FD + "liberation/LiberationSans-BoldItalic.ttf", "C:/Windows/Fonts/arialbi.ttf")
+reg("Body", FD + "liberation/LiberationSerif-Regular.ttf", "C:/Windows/Fonts/times.ttf")
+reg("Body-B", FD + "liberation/LiberationSerif-Bold.ttf", "C:/Windows/Fonts/timesbd.ttf")
+reg("Body-I", FD + "liberation/LiberationSerif-Italic.ttf", "C:/Windows/Fonts/timesi.ttf")
+reg("Body-BI", FD + "liberation/LiberationSerif-BoldItalic.ttf", "C:/Windows/Fonts/timesbi.ttf")
 reg("Mono", FD + "dejavu/DejaVuSansMono.ttf", "C:/Windows/Fonts/consola.ttf")
 reg("Ar", FD + "dejavu/DejaVuSans.ttf", "C:/Windows/Fonts/arial.ttf")
 pdfmetrics.registerFontFamily("Body", normal="Body", bold="Body-B", italic="Body-I", boldItalic="Body-BI")
@@ -52,21 +56,21 @@ def ar(t):
     return '<font name="Ar">%s</font>' % get_display(arabic_reshaper.reshape(t))
 
 S = {}
-S["body"] = ParagraphStyle("body", fontName="Body", fontSize=10, leading=14.2, alignment=TA_JUSTIFY, textColor=DARK, spaceAfter=6)
+S["body"] = ParagraphStyle("body", fontName="Body", fontSize=12, leading=15.6, alignment=TA_JUSTIFY, textColor=DARK, spaceAfter=6)
 S["bul"] = ParagraphStyle("bul", parent=S["body"], leftIndent=14, bulletIndent=3, spaceAfter=2.5, alignment=TA_LEFT)
-S["h1"] = ParagraphStyle("h1", fontName="Body-B", fontSize=19, leading=23, textColor=TEAL, spaceBefore=4, spaceAfter=10, keepWithNext=1)
-S["h2"] = ParagraphStyle("h2", fontName="Body-B", fontSize=13, leading=17, textColor=DARK, spaceBefore=10, spaceAfter=5, keepWithNext=1)
+S["h1"] = ParagraphStyle("h1", fontName="Body-B", fontSize=20, leading=24, textColor=TEAL, spaceBefore=4, spaceAfter=10, keepWithNext=1)
+S["h2"] = ParagraphStyle("h2", fontName="Body-B", fontSize=14, leading=18, textColor=DARK, spaceBefore=10, spaceAfter=5, keepWithNext=1)
 S["h3"] = ParagraphStyle("h3", fontName="Body-B", fontSize=10.5, leading=14, textColor=TEAL, spaceBefore=6, spaceAfter=3, keepWithNext=1)
-S["cap"] = ParagraphStyle("cap", fontName="Body-I", fontSize=8.6, leading=11, textColor=GREY, alignment=TA_CENTER, spaceBefore=3, spaceAfter=10)
-S["cell"] = ParagraphStyle("cell", fontName="Body", fontSize=8.6, leading=11, textColor=DARK)
+S["cap"] = ParagraphStyle("cap", fontName="Body-I", fontSize=10, leading=12.5, textColor=GREY, alignment=TA_CENTER, spaceBefore=3, spaceAfter=10)
+S["cell"] = ParagraphStyle("cell", fontName="Body", fontSize=10.5, leading=12.8, textColor=DARK)
 S["cellb"] = ParagraphStyle("cellb", parent=S["cell"], fontName="Body-B")
 S["cellh"] = ParagraphStyle("cellh", parent=S["cell"], fontName="Body-B", textColor=colors.white)
 S["code"] = ParagraphStyle("code", fontName="Mono", fontSize=7.3, leading=9.2, textColor=DARK)
-S["note"] = ParagraphStyle("note", parent=S["body"], fontSize=9, leading=12.5, alignment=TA_LEFT)
+S["note"] = ParagraphStyle("note", parent=S["body"], fontSize=11, leading=14, alignment=TA_LEFT)
 S["center"] = ParagraphStyle("center", parent=S["body"], alignment=TA_CENTER)
-S["toc1"] = ParagraphStyle("toc1", fontName="Body-B", fontSize=10.5, leading=17, leftIndent=0, textColor=DARK)
-S["toc2"] = ParagraphStyle("toc2", fontName="Body", fontSize=9.5, leading=14, leftIndent=16, textColor=GREY)
-S["abs"] = ParagraphStyle("abs", parent=S["body"], fontSize=10.4, leading=15.2)
+S["toc1"] = ParagraphStyle("toc1", fontName="Body-B", fontSize=12, leading=18, leftIndent=0, textColor=DARK)
+S["toc2"] = ParagraphStyle("toc2", fontName="Body", fontSize=11, leading=14.5, leftIndent=16, textColor=GREY)
+S["abs"] = ParagraphStyle("abs", parent=S["body"], fontSize=12, leading=15.6)
 W = A4[0] - 4.4 * cm  # text width
 
 # ---------------------------------------------------------------- helpers
@@ -88,9 +92,18 @@ def img(path, width=W, maxh=None):
     return Image(path, width=width, height=width * r)
 
 _fig = [0]; _tab = [0]
+import subprocess, sys
+LOF, LOT = [], []
+_PG = {}
+PAGES = json.load(open(P("pages.json"))) if os.environ.get("PASS2") and os.path.exists(P("pages.json")) else {}
+class Mark(Flowable):
+    """Zero-size marker: remembers on which page a figure/table was placed (for the lists of figures/tables)."""
+    def __init__(self, key): super().__init__(); self.key = key; self.width = self.height = 0
+    def wrap(self, *a): return 0, 0
+    def draw(self): _PG[self.key] = self.canv.getPageNumber()
 def fig(path, caption, width=W * 0.9, maxh=None):
-    _fig[0] += 1
-    return KeepTogether([img(path, width, maxh), Paragraph("<b>Figure %d.</b> %s" % (_fig[0], caption), S["cap"])])
+    _fig[0] += 1; LOF.append((_fig[0], caption))
+    return KeepTogether([Mark("f%d" % _fig[0]), img(path, width, maxh), Paragraph("<b>Figure %d.</b> %s" % (_fig[0], caption), S["cap"])])
 
 def tab(rows, widths, head=True, zebra=True, caption=None, mono_cols=()):
     data = []
@@ -107,8 +120,8 @@ def tab(rows, widths, head=True, zebra=True, caption=None, mono_cols=()):
     t.setStyle(TableStyle(st))
     out = [t]
     if caption:
-        _tab[0] += 1
-        out = [Paragraph("<b>Table %d.</b> %s" % (_tab[0], caption), S["cap"]), t, sp(8)]
+        _tab[0] += 1; LOT.append((_tab[0], caption))
+        out = [Mark("t%d" % _tab[0]), Paragraph("<b>Table %d.</b> %s" % (_tab[0], caption), S["cap"]), t, sp(8)]
         return [KeepTogether(out)] if len(rows) < 14 else out
     return out
 
@@ -167,6 +180,32 @@ class Doc(BaseDocTemplate):
             key = "h%d" % id(f); self.canv.bookmarkPage(key)
             self.notify("TOCEntry", (f.toc_level, f.toc_text, self.page, key))
 
+
+# ---- keyword helpers (read from data/crisis_keywords.txt)
+def _read_kw():
+    groups, cur = [], None
+    for ln in open(P("data", "crisis_keywords.txt"), encoding="utf-8"):
+        ln = ln.rstrip("\n")
+        if ln.startswith("# ---"):
+            cur = [ln.strip("# -").strip(), []]; groups.append(cur)
+        elif ln.strip() and not ln.startswith("#") and cur is not None:
+            cur[1].append(ln.strip())
+    return groups
+def kwtxt(e):
+    return ('<font name="Mono">%s</font>' % e.replace("<", "&lt;")) if e.startswith("re:") else (ar(e) if any("\u0600" <= c <= "\u06ff" for c in e) else e)
+KW = _read_kw()
+def esc(s):  # DejaVu Mono has no Arabic glyphs: show non-ASCII characters as \uXXXX escapes in listings
+    return "".join(c if ord(c) < 128 else "\\u%04x" % ord(c) for c in s)
+SN = json.load(open(P("snippets.json"), encoding="utf-8"))
+TR = json.load(open(P("transcripts.json"), encoding="utf-8"))
+def trans(lang):
+    rows = [["Student types", "Assistant replies (shortened)", "Decision"]]
+    for m, typ, intent, txt, layer in TR[lang]:
+        t = txt.replace("\n", " ")[:230] + ("…" if len(txt) > 230 else "")
+        isar = lang == "ar"
+        rows.append([ar(m) if isar else m, ar(t) if isar else t, "%s%s" % (intent, (" (layer: %s)" % layer) if layer else "")])
+    return rows
+
 story = []
 # ================================================================= COVER
 story.append(NextPageTemplate("cover"))
@@ -221,6 +260,8 @@ story.append(Paragraph("Table of Contents", S["h1"]))
 toc = TableOfContents(); toc.levelStyles = [S["toc1"], S["toc2"]]
 toc.dotsMinLevel = 0
 story += [toc, PageBreak()]
+story.append(Paragraph("List of Figures", S["h1"])); story.append("LOF_HERE"); story.append(PageBreak())
+story.append(Paragraph("List of Tables", S["h1"])); story.append("LOT_HERE"); story.append(PageBreak())
 
 # ================================================================= 1 INTRODUCTION
 story += [h1("1. Introduction")]
@@ -475,6 +516,26 @@ story += tab([["Mechanism", "Implementation"],
               ["File lock handling", "If Excel has the file open the server reports &ldquo;busy&rdquo; rather than losing data silently."]],
              [4.0 * cm, W - 4.0 * cm], caption="Security and privacy mechanisms.")
 
+
+story += [h2("5.11 The sensitive (crisis) words in detail")]
+story.append(p("Layer 1 of the crisis check is a plain-text list of phrases, <font name=\"Mono\">data/crisis_keywords.txt</font>. It is written to be owned by the unit&rsquo;s specialists, one phrase per line, "
+               "with <font name=\"Mono\">#</font> for comments and <font name=\"Mono\">re:</font> for regular expressions. At the time of writing it has <b>%d active entries</b> in %d groups, in Arabic and English. "
+               "The groups and a few examples of each are shown below; the full list is in Appendix C." % (sum(len(g[1]) for g in KW), len(KW))))
+story += tab([["Group (comment header in the file)", "Entries", "Examples"]] + [[g[0], str(len(g[1])), "; ".join(kwtxt(e) for e in g[1][:4])] for g in KW],
+             [6.0 * cm, 1.6 * cm, W - 7.6 * cm], caption="Crisis keyword groups with examples.")
+story.append(h3("How a message is matched"))
+story += bl(["<b>Normalisation first.</b> The message and every keyword go through the same cleaning (diacritics, alef/ya/ta-marbuta forms, repeated letters), so spelling differences do not matter.",
+             "<b>Prefix tolerance.</b> Arabic prefixes (such as the conjunction and preposition letters) are stripped, so a phrase still matches inside a longer word.",
+             "<b>Typo tolerance.</b> A word of four or more letters also matches if two neighbouring letters are swapped; for words of six or more letters, if one letter is missing.",
+             "<b>Regular expressions</b> catch patterns such as conditional talk about one&rsquo;s own death (&ldquo;if I were gone, nobody&hellip;&rdquo;).",
+             "<b>OR with the model.</b> Any keyword hit makes the message a crisis regardless of the model. The model layer covers wording that no keyword anticipates."])
+story.append(p("How the list was grown: version 1 came from the specialists&rsquo; categories; after the first trick-testing round (Section 9.2) new phrases were added for farewell wording and for conditional talk about death; "
+               "after the larger model was introduced (Section 8.6) eleven more were added for two missed messages. Each addition is a draft that the unit must approve. "
+               "<font name=\"Mono\">tools/suggest_keywords.py</font> proposes further candidates from the model&rsquo;s weights, for review only."))
+story.append(h3("Why not simply a bigger list?"))
+story.append(p("A list alone catches only about 61% of the indirect messages in our crisis test set, and a long list of common words would raise false alarms (for example everyday hyperbole such as &ldquo;this exam will kill me&rdquo;). "
+               "Hence the combination: a precise list plus a statistical model with a deliberately low threshold."))
+
 # ================================================================= 6 IMPLEMENTATION
 story += [h1("6. Implementation: How the Website Works")]
 story.append(p("This section follows a request from the browser to the server and back, so each file&rsquo;s role is clear and the reader knows where to change something."))
@@ -551,6 +612,31 @@ story += tab([["I want to change&hellip;", "Edit this", "Then"],
               ["Chat behaviour", "static/chat.js", "Refresh (Ctrl+F5)"]],
              [5.6 * cm, 6.6 * cm, W - 12.2 * cm], caption="Maintenance cheat-sheet.")
 
+
+story += [h2("6.8 Code walk-through of the key functions")]
+story.append(p("This section shows the parts of the code that carry the logic of the project, taken directly from the repository, with a short explanation of what each does. "
+               "Non-ASCII characters (Arabic) inside listings are written as \\uXXXX escapes."))
+story.append(h3("Layer 1: keyword matching (core/crisis.py)"))
+story.append(code(esc(SN["hits"]), "Listing 4. KeywordLayer.hits: returns the matching entries; any hit means crisis."))
+story.append(p("The method normalises the message, checks every entry first as a substring and then with the typo-tolerant variants, and returns the list of hits. An empty list means no keyword fired."))
+story.append(h3("Layer 2 and the decision (core/model.py)"))
+story.append(code(esc(SN["analyze"]), "Listing 5. Assistant.analyze: the OR rule, the two-word condition and the fallback to the other four classes."))
+story.append(p("The pipeline returns five probabilities. If a keyword fired, or P(crisis) reaches the threshold on a message of at least two words, the result is a crisis. "
+               "Otherwise the crisis class is masked, the remaining probabilities are renormalised and the best class is returned; a confidence below 0.40 makes the front end show the menu instead of guessing."))
+story.append(h3("Booking validation (app.py)"))
+_bk = esc(SN["api_book"]).split("bid = new_booking_id()")[0].rstrip()
+story.append(code(_bk, "Listing 6. api_book (first half): the server re-validates everything the browser already checked."))
+story.append(p("The day must be one of the offered working days, the time one of the configured slots, and the contact must match the chosen method (an Egyptian mobile number for phone and WhatsApp, an e-mail address for e-mail). "
+               "A session may create at most three bookings. Only after all checks pass is a row written through the single writer <font name=\"Mono\">log_to_excel()</font>."))
+story.append(h3("Generating the large training set (tools/generate_large.py)"))
+story.append(code(esc(SN["vary"]), "Listing 7. vary: turns one message into a noisy variant (opener, closer, typos, spelling, Franco-Arabic, emoji)."))
+story.append(p("Each variant adds a class-neutral opener and closer, then applies random typos, hamza spelling changes, letter elongation or a Franco-Arabic transliteration. "
+               "The slot grammar in <font name=\"Mono\">tools/grammar.py</font> builds whole messages from word lists (for example &ldquo;I want to &lt;book&gt; &lt;a session&gt; &lt;on Sunday&gt;&rdquo;)."))
+story.append(h3("Choosing the crisis threshold (train_large.py)"))
+story.append(code(esc(SN["thr_rule"]) + "\n\n" + esc(SN["two_layer"]), "Listing 8. thr_rule and two_layer: threshold from held-out probabilities, and the final two-layer decision."))
+story.append(p("The threshold is the safety margin (0.5) times the lower of two probabilities: the smallest P(crisis) of a held-out crisis message that the keywords do not catch, and the 10th percentile of all crisis messages. "
+               "It is capped at 0.35. <font name=\"Mono\">two_layer</font> then applies the keyword OR model rule and the two-word condition."))
+
 # ================================================================= 7 UI
 story += [h1("7. User Interface")]
 story.append(p("All screenshots were captured from the running application with an automated browser (scripts in tools/ of the source bundle), so they can be regenerated after any change. "
@@ -574,7 +660,40 @@ story.append(fig(P("screenshots/mobile_chat.jpg"), "Mobile view (390 px wide): c
 story += [h2("7.6 Staff pages")]
 story.append(fig(P("screenshots/staff_login.jpg"), "Staff login.", W * 0.55))
 story.append(fig(P("screenshots/staff_dash.jpg"), "Staff dashboard with demonstration data: KPIs, bookings table with status drop-down, message-type chart and visits chart. Only counts and bookings are shown.", W * 0.9))
-story.append(fig(P("screenshots/staff_try.jpg"), "AI test bench: the message &ldquo;I feel like nobody would notice if I disappeared&rdquo; contains no keyword, but the model gives P(crisis) = 0.936, so the decision is CRISIS (detected by the model layer).", W * 0.9))
+story.append(fig(P("screenshots/staff_try.jpg"), "AI test bench: the message &ldquo;I feel like nobody would notice if I disappeared&rdquo; contains no keyword, but the model gives P(crisis) = 1.000, so the decision is CRISIS (detected by the model layer).", W * 0.9))
+
+
+story += [h2("7.7 The student&rsquo;s journey, step by step")]
+story += [Paragraph("<b>Entering</b>", S["body"])]
+story += bl(["The student opens the address (or the QR code) on a phone or computer. The <b>home page</b> explains in two sentences that this is a computer program, free, confidential and open 24 hours. The red emergency bar (hotline 16328, unit phone, &ldquo;Talk to a person&rdquo;) is already visible.",
+             "The language follows the browser or the toggle (Arabic/English); the theme follows the device (light/dark). No account, no name, no cookie banner is needed."])
+story += [Paragraph("<b>Talking</b>", S["body"])]
+story += bl(["On the <b>chat page</b> the assistant introduces itself as a program and offers four buttons: <i>Our services</i>, <i>Book a session</i>, <i>Exam stress</i>, <i>Emergency</i>. The student may also type freely.",
+             "<b>Every</b> message first passes the crisis check. If it passes, the intent classifier chooses the answer: an approved services text, a stress reply with links to awareness articles, the booking form, or a polite fallback with the menu.",
+             "Each answer has a thumbs-up/down that stores only a yes/no count."])
+story += [Paragraph("<b>Booking</b>", S["body"])]
+story += bl(["The student picks a day on the calendar, a time, and a contact method; then <i>only</i> the matching box appears (phone, WhatsApp or e-mail) with live validation.",
+             "On confirmation the assistant shows a booking ID. The unit sees the row in its dashboard and contacts the student by the chosen method. No name is asked at any point.",
+             "A short note under the form states that chat messages are not saved."])
+story += [Paragraph("<b>If a crisis is detected</b>", S["body"])]
+story += bl(["The chat locks. The crisis screen shows, in this order: a short caring message, the national hotline 16328, the unit&rsquo;s phone and WhatsApp, the ambulance number, and a button to book an urgent session.",
+             "The normal conversation stays stopped until the student presses <i>I&rsquo;m safe</i>. The system records only that a crisis screen was shown (a daily count), never who or why."])
+story += [Paragraph("<b>Leaving</b>", S["body"])]
+story += bl(["The student simply closes the page. Nothing from the conversation is kept; the only traces are an anonymous visit counter, daily intent counts and, if a booking was made, the booking row."])
+story += [h2("7.8 What the website answers: real transcripts")]
+story.append(p("The tables below were produced by sending the messages to the running application (the same <font name=\"Mono\">/api/chat</font> the page uses). They show the type of reply and which decision was taken. Replies are shortened."))
+story += tab(trans("en"), [4.4 * cm, W - 8.4 * cm, 4.0 * cm], caption="Sample English conversation with the assistant.")
+story += tab(trans("ar"), [4.4 * cm, W - 8.4 * cm, 4.0 * cm], caption="Sample Arabic conversation with the assistant.")
+story += callout("<b>Note.</b> A one-word greeting such as &ldquo;hello&rdquo; is classified as <i>other</i> and answered with the polite fallback and the menu. "
+                 "The crisis reply always names the hotline 16328 and the unit&rsquo;s contacts; it never gives advice or a diagnosis.")
+story += [h2("7.9 The administrator&rsquo;s journey")]
+story += bl(["<b>Login.</b> The unit&rsquo;s staff open <font name=\"Mono\">/staff/login</font> and sign in with the staff account (passwords are stored as hashes; the default must be changed before real use). A wrong password shows a generic message.",
+             "<b>Dashboard.</b> Key figures (new bookings, total bookings, crisis screens shown, visits), a table of bookings with a status drop-down (new, contacted, done, cancelled), a chart of message types and a chart of visits. Only counts and booking rows exist; there is no chat text to read.",
+             "<b>Updating a booking.</b> Changing the status writes the new value to the same row of <font name=\"Mono\">bookings.xlsx</font> through <font name=\"Mono\">log_to_excel()</font>.",
+             "<b>AI test bench</b> (<font name=\"Mono\">/staff/try</font>). The specialists type any message and see the cleaned text, keyword hits, the probability of every class, the threshold and the final decision. This is where they run the &ldquo;trick&rdquo; tests.",
+             "<b>Evaluation page</b> (<font name=\"Mono\">/staff/evaluation</font>). Explains the model in plain words and shows the data summary, accuracy, precision, recall and F1 per class, the confusion matrix, the crisis gate (PASS/FAIL), robustness, trick tests, the false-alarm list and the five-model comparison.",
+             "<b>Logout.</b> Ends the session; the language choice is kept."])
+story.append(fig(P("screenshots/staff_eval.jpg"), "Evaluation page (top part): model explanation, crisis gate, data summary and per-class table.", W * 0.9, maxh=21 * cm))
 
 # ================================================================= 8 RESULTS
 story += [h1("8. Results and Evaluation")]
@@ -778,10 +897,13 @@ story += bl(["<b>Names, IDs, doctor, university/faculty/department lines:</b> ed
              "<b>Screenshots:</b> run the app, run <font name=\"Mono\">tools/capture_public.py</font>, <font name=\"Mono\">tools/capture_staff.py</font> and <font name=\"Mono\">tools/crop_screenshots.py</font> (need Playwright and Chrome), or replace the JPG files in screenshots/ by hand.",
              "<b>Charts:</b> <font name=\"Mono\">charts.py</font> regenerates all figures from reports/*.json after re-training.",
              "<b>Text:</b> edit the paragraphs in <font name=\"Mono\">build_report.py</font>, then run <font name=\"Mono\">python build_report.py</font> (requires reportlab, arabic-reshaper, python-bidi, Pillow)."])
-story += [h1("Appendix C. Crisis Keyword List: Structure")]
-story.append(p("The keyword file has 135 active entries grouped under comment headers: suicide and wish to die; self-harm; hopelessness and being a burden; farewell and final-act wording; immediate danger and urgent calls for help; "
-               "harm from or to others; and the English equivalents. Lines beginning with <font name=\"Mono\">re:</font> are regular expressions (for example conditional talk about one&rsquo;s own death). "
-               "The file is owned by the unit&rsquo;s specialists, version 1 was extended after each trick-testing round, and the exact phrases are intentionally not reproduced in this report."))
+story += [h1("Appendix C. Crisis Keyword List")]
+story.append(p("The complete list at the time of writing (data/crisis_keywords.txt), grouped as in the file. Lines beginning with <font name=\"Mono\">re:</font> are regular expressions. "
+               "The file belongs to the unit&rsquo;s specialists; every entry is a draft until approved."))
+for _g in KW:
+    story.append(Paragraph("<b>%s</b> (%d)" % (_g[0], len(_g[1])), S["note"]))
+    story.append(Paragraph(" &nbsp;|&nbsp; ".join(kwtxt(e) for e in _g[1]), ParagraphStyle("kw", parent=S["note"], alignment=TA_LEFT, fontSize=10, leading=14)))
+    story.append(sp(4))
 story += [h1("Appendix D. Glossary")]
 story += tab([["Term", "Meaning"],
               ["Intent", "The type of request in a message (booking, services, stress, crisis, other)"],
@@ -808,9 +930,20 @@ for _i, _f in enumerate(story):
                 need = max(need, min(sum(c.wrap(W, 10000)[1] for c in _nx._content) + 2.4 * cm, 23.5 * cm))
             except Exception:
                 pass
-        _final.append(CondPageBreak(need))
+        if _f.toc_level == 0 and not isinstance(_final[-1], PageBreak):
+            _final.append(PageBreak())          # every chapter starts on a new page
+        elif _f.toc_level != 0:
+            _final.append(CondPageBreak(need))
     _final.append(_f)
 story = _final
+def _list(items, kind, label):
+    rows = [[Paragraph("<b>%s %d.</b> %s" % (label, n, c), S["cell"]), Paragraph(str(PAGES.get("%s%d" % (kind, n), "")), ParagraphStyle("pg", parent=S["cell"], alignment=2))] for n, c in items]
+    t = Table(rows, colWidths=[W - 1.4 * cm, 1.4 * cm]); t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LINEBELOW", (0, 0), (-1, -1), 0.3, LINE), ("TOPPADDING", (0, 0), (-1, -1), 2), ("BOTTOMPADDING", (0, 0), (-1, -1), 3)]))
+    return t
+story = [(_list(LOF, "f", "Figure") if f == "LOF_HERE" else _list(LOT, "t", "Table") if f == "LOT_HERE" else f) for f in story]
 doc = Doc(OUT)
 doc.multiBuild(story)
+json.dump(_PG, open(P("pages.json"), "w"))
+if not os.environ.get("PASS2"):
+    subprocess.check_call([sys.executable, os.path.abspath(__file__)], env=dict(os.environ, PASS2="1"))
 print("wrote", OUT)

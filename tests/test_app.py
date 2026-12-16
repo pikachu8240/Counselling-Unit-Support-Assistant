@@ -35,7 +35,7 @@ def all_cells(path):
 def test_every_page_has_emergency_banner(client):
     for url in ["/", "/chat", "/awareness", "/awareness/exam-stress", "/privacy", "/contact", "/staff/login"]:
         html = client.get(url).get_data(as_text=True)
-        assert "16328" in html and ("تواصل مع الوحدة" in html or "Contact the unit" in html), url
+        assert "16328" in html and ("كلّم شخص" in html or "Talk to a person" in html), url
 
 
 def test_crisis_path_arabic_and_english(client):

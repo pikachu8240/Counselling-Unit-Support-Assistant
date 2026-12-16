@@ -130,7 +130,20 @@
   </div>
   {% endif %}
 
-  <h2>{{ b('مقارنة النماذج (5-fold CV)', 'Model comparison (5-fold cross-validation)') }}</h2>
+  {% if big %}
+  <h2>{{ b('النموذج المنشور: تدريب على داتا كبيرة + مقارنة 5 نماذج', 'Deployed model: large-set training + five-model comparison') }}</h2>
+  <p class="muted">{{ b('الأرقام دي على 73 رسالة حقيقية اتعزلت قبل توليد الداتا الكبيرة (~200 ألف تنويعة متولدة، مش رسايل طلبة حقيقية).', 'Numbers are on 73 real hand-written messages held out BEFORE the large generated set (~200,000 variants, not real student messages) was built.') }}</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>model</th><th>accuracy</th><th>macro F1</th><th>threshold</th><th>false alarms (non-crisis)</th><th>crisis test recall</th></tr></thead>
+    <tbody>{% for k, r in big.items() %}
+      <tr {% if k == 'LogisticRegression' %}class="sel"{% endif %}><td>{{ k }}{% if k == 'LogisticRegression' %} ✓ {{ b('(المنشور)', '(deployed)') }}{% endif %}</td>
+        <td>{{ '%.3f'|format(r.acc_real_heldout) }}</td><td>{{ '%.3f'|format(r.macroF1_real_heldout) }}</td><td>{{ r.threshold }}</td>
+        <td>{{ '%.1f'|format(r.false_alarm_heldout*100) }}%</td><td>{{ '%.0f'|format(r.crisis_test_recall*100) }}%</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% endif %}
+
+  <h2>{{ b('مقارنة النموذجين على الداتا الصغيرة (5-fold CV، النسخة v3)', 'Baseline comparison on the small data (5-fold CV, v3)') }}</h2>
   <div class="table-wrap"><table>
     <thead><tr><th>model</th><th>accuracy</th><th>macro F1</th><th>threshold</th><th>crisis recall (2 layers)</th><th>false alarms</th></tr></thead>
     <tbody>{% for k, r in sel.candidates.items() %}

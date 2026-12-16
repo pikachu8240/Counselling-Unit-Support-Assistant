@@ -407,7 +407,7 @@ def staff_evaluation():
     trick = pd.read_csv(trick_p, encoding="utf-8-sig").fillna("").to_dict("records") if os.path.exists(trick_p) else []
     return render_template("staff/evaluation.html", m=load("metrics.json"),
                            sel=load("model_selection.json"), trick=trick,
-                           rep=load("model_report.json"),
+                           rep=load("model_report.json"), big=load("model_comparison_large.json"), bigtrain=load("large_training.json"),
                            plan=__import__("model_report").PLAN_AR if ui_lang() == "ar"
                            else __import__("model_report").PLAN_EN)
 
