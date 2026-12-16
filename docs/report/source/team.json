@@ -1,12 +1,35 @@
 {
   "university": "Benha University",
   "faculty": "Faculty of Engineering",
-  "department": "Department of ____________________",
+  "department": "Mechatronics Program",
   "course": "Artificial Intelligence",
   "doctor": "",
   "date": "December 2026",
   "students": [
-    {"name": "", "id": ""}, {"name": "", "id": ""}, {"name": "", "id": ""},
-    {"name": "", "id": ""}, {"name": "", "id": ""}, {"name": "", "id": ""}
-  ]
+    {
+      "name": "Ahmed Essam Yehia Hallawa",
+      "id": ""
+    },
+    {
+      "name": "Mostafa Hassan Soliman Barhoma",
+      "id": ""
+    },
+    {
+      "name": "Mohsen Hany Mohsen",
+      "id": ""
+    },
+    {
+      "name": "Abdullah Mohamed Abdullah",
+      "id": ""
+    },
+    {
+      "name": "Ahmed Aymen Hegazy",
+      "id": ""
+    },
+    {
+      "name": "Ahmed Osama Abdelazim Azab",
+      "id": ""
+    }
+  ],
+  "presenter": "Ahmed Esam Yahia Hallawa"
 }

@@ -17,9 +17,11 @@ diagnoses and never gives treatment advice.
 
 | Item | File |
 |---|---|
-| Technical report (English, 61 pages, Times 12, IEEE-style) | [`docs/report/Technical_Report.pdf`](docs/report/Technical_Report.pdf) |
-| Presentation draft (18 slides, animated, demo video embedded) | [`docs/presentation/Presentation.pptx`](docs/presentation/Presentation.pptx) |
-| 1080p demo video of the running site (70 s) | [`docs/demo/Demo_1080p.mp4`](docs/demo/Demo_1080p.mp4) |
+| Technical report (English, 80 pages, Times 12, 19 chapters) | [`docs/report/Technical_Report.pdf`](docs/report/Technical_Report.pdf) |
+| Technical report, editable Word version | [`docs/report/Technical_Report.docx`](docs/report/Technical_Report.docx) |
+| Presentation draft (47 slides, fade + click animations, both videos embedded) | [`docs/presentation/Presentation.pptx`](docs/presentation/Presentation.pptx) |
+| 1080p video: tour of the whole site (about 2 min) | [`docs/demo/Demo_Site_Tour_1080p.mp4`](docs/demo/Demo_Site_Tour_1080p.mp4) |
+| 1080p video: a student books a session, with captions (about 90 s) | [`docs/demo/Demo_Student_Journey_1080p.mp4`](docs/demo/Demo_Student_Journey_1080p.mp4) |
 | Data card · model card · privacy statement · trick-testing log · deploy guide | [`docs/`](docs/) |
 
 **Contents:** [Status vs. the brief](#1-status-against-the-instructors-brief) · [Student journey](#2-how-it-works-the-students-side) · [Staff side](#3-the-staff-side) · [The AI](#4-the-ai-models-training-and-results) · [Sensitive words](#5-crisis-keywords-the-sensitive-words) · [Data](#6-data) · [Privacy](#7-privacy-and-the-excel-file) · [Run / deploy / .exe](#8-run-deploy-build-an-exe) · [Repo map](#9-repository-map) · [Open items](#10-what-is-still-open-honest-list)
@@ -277,7 +279,7 @@ docs/                 data card, model card, privacy statement, flowchart, trick
 tests/                13 pytest tests
 ```
 
-**Technical report (English, 61 pages):** abstract, introduction, contents, lists of figures and tables, requirements, architecture, methodology, code walk-through, user journeys (student and staff) with real transcripts, the crisis keywords, results, testing, limitations, deployment, references. Rebuild: `pip install reportlab arabic-reshaper python-bidi matplotlib pillow python-pptx` then `python docs/report/source/build_report.py` (names, doctor and logos: `docs/report/source/team.json`, `logos/`) and `python docs/report/source/build_slides.py` for the slides.
+**Technical report (English, 80 pages; PDF and Word):** abstract, introduction, contents, lists of figures and tables, requirements, architecture, methodology, code walk-through, user journeys (student and staff) with real transcripts, the crisis keywords, results, testing, limitations, deployment, references. Rebuild: `pip install reportlab arabic-reshaper python-bidi matplotlib pillow python-pptx` then `python docs/report/source/build_report.py` (names, doctor and logos: `docs/report/source/team.json`, `logos/`) and `python docs/report/source/build_slides.py` for the slides.
 
 ---
 
@@ -294,3 +296,8 @@ tests/                13 pytest tests
 * The 6-person "v2" ideas (dialogue during a crisis, agent, severity levels) are future work and out of scope: the brief says the chat stops in a crisis.
 
 *Disclaimer: this is a student project. It is not a medical device and does not replace the unit's specialists.*
+
+
+## Security hardening
+
+The app sends security headers on every response (CSP, X-Frame-Options DENY, nosniff, no-referrer, Permissions-Policy; HSTS when `COOKIE_SECURE=1`), marks `/staff*` as no-store, and locks staff login for 15 minutes after 5 wrong passwords (HTTP 429). `python tools/security_check.py` runs 29 black-box checks (access control, information disclosure, headers, CSRF, brute force, injection, path traversal) and writes `reports/security_assessment.json`. `pytest` runs 15 tests. Before real use, set `SECRET_KEY`, `STAFF_PASSWORD_HASH` and `COOKIE_SECURE=1`.

@@ -34,7 +34,7 @@ sw=MR["sensitivity"]["sweep"]; th=[s["threshold"] for s in sw]
 fig,ax=plt.subplots(figsize=(6.4,3.6))
 ax.plot(th,[s["crisis_recall"]*100 for s in sw],"-o",c=RED,label="Crisis recall (model alone)")
 ax.plot(th,[s["false_alarm"]*100 for s in sw],"-o",c=AMB,label="False-alarm rate")
-ax.axvline(0.2485,ls="--",c=TEAL); ax.text(0.2485+0.012,40,"deployed\nthreshold 0.2485",color=TEAL,fontsize=8)
+ax.axvline(0.2485,ls="--",c=TEAL); ax.text(0.2485+0.012,40,"v3 baseline\nthreshold 0.2485",color=TEAL,fontsize=8)
 ax.set_xlabel("Crisis probability threshold"); ax.set_ylabel("%"); ax.set_title("Sensitivity: recall vs. false alarms (5-fold CV)"); ax.legend(fontsize=8,loc="center right"); save("threshold.png")
 
 # 4 learning curve
@@ -88,7 +88,7 @@ ax.set_title("System architecture",fontweight="bold",loc="left"); save("architec
 fig,ax=plt.subplots(figsize=(10,3.9)); ax.set_xlim(0,10); ax.set_ylim(0,3.9); ax.axis("off")
 box(ax,0.1,1.5,1.5,0.9,"Student\nmessage",fc="#fff",bold=True)
 box(ax,2.0,1.5,1.9,0.9,"1. Normalise\ntext",fs=10)
-box(ax,4.3,1.5,2.1,0.9,"2. Crisis check\nkeywords OR\nP(crisis) ≥ 0.2485",fc="#FBE9E7",ec=RED,fs=9,bold=True)
+box(ax,4.3,1.5,2.1,0.9,"2. Crisis check\nkeywords OR\nP(crisis) ≥ 0.0538",fc="#FBE9E7",ec=RED,fs=9,bold=True)
 box(ax,7.0,2.7,2.9,0.9,"CRISIS SCREEN\nchat locks, shows 16328,\nunit contacts, urgent booking",fc=RED,ec=RED,tc="white",fs=9,bold=True)
 box(ax,7.0,1.5,2.9,0.9,"3. Intent: booking / services\n/ stress / other",fs=9)
 box(ax,7.0,0.2,2.9,0.9,"4. Approved reply, booking form,\nor “please pick from the menu”",fs=9)

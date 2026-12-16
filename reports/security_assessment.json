@@ -1,0 +1,209 @@
+{
+ "passed": 29,
+ "total": 29,
+ "rows": [
+  {
+   "area": "Access control",
+   "test": "GET /staff without login",
+   "expected": "302 to login",
+   "got": "302 -> /staff/login?next=/staff",
+   "pass": true
+  },
+  {
+   "area": "Access control",
+   "test": "GET /staff/evaluation without login",
+   "expected": "302 to login",
+   "got": "302 -> /staff/login?next=/staff/evaluation",
+   "pass": true
+  },
+  {
+   "area": "Access control",
+   "test": "GET /staff/try without login",
+   "expected": "302 to login",
+   "got": "302 -> /staff/login?next=/staff/try",
+   "pass": true
+  },
+  {
+   "area": "Access control",
+   "test": "GET /staff/chart/types.png without login",
+   "expected": "302 to login",
+   "got": "302 -> /staff/login?next=/staff/chart/types.png",
+   "pass": true
+  },
+  {
+   "area": "Access control",
+   "test": "GET /staff/report/confusion_matrix.png without login",
+   "expected": "302 to login",
+   "got": "302 -> /staff/login?next=/staff/report/confusion_matrix.png",
+   "pass": true
+  },
+  {
+   "area": "Information disclosure",
+   "test": "GET /app.py",
+   "expected": "404",
+   "got": "404",
+   "pass": true
+  },
+  {
+   "area": "Information disclosure",
+   "test": "GET /config.py",
+   "expected": "404",
+   "got": "404",
+   "pass": true
+  },
+  {
+   "area": "Information disclosure",
+   "test": "GET /.git/config",
+   "expected": "404",
+   "got": "404",
+   "pass": true
+  },
+  {
+   "area": "Information disclosure",
+   "test": "GET /.env",
+   "expected": "404",
+   "got": "404",
+   "pass": true
+  },
+  {
+   "area": "Information disclosure",
+   "test": "GET /instance/bookings.xlsx",
+   "expected": "404",
+   "got": "404",
+   "pass": true
+  },
+  {
+   "area": "Information disclosure",
+   "test": "GET /models/intent_model.joblib",
+   "expected": "404",
+   "got": "404",
+   "pass": true
+  },
+  {
+   "area": "Information disclosure",
+   "test": "GET /data/messages.csv",
+   "expected": "404",
+   "got": "404",
+   "pass": true
+  },
+  {
+   "area": "Information disclosure",
+   "test": "GET /static/../app.py",
+   "expected": "404",
+   "got": "404",
+   "pass": true
+  },
+  {
+   "area": "Information disclosure",
+   "test": "GET /core/crisis.py",
+   "expected": "404",
+   "got": "404",
+   "pass": true
+  },
+  {
+   "area": "Information disclosure",
+   "test": "GET /requirements.txt",
+   "expected": "404",
+   "got": "404",
+   "pass": true
+  },
+  {
+   "area": "Information disclosure",
+   "test": "GET /tests/test_app.py",
+   "expected": "404",
+   "got": "404",
+   "pass": true
+  },
+  {
+   "area": "Information disclosure",
+   "test": "error page has no stack trace",
+   "expected": "no 'Traceback'",
+   "got": "clean",
+   "pass": true
+  },
+  {
+   "area": "Security headers",
+   "test": "Content-Security-Policy",
+   "expected": "present",
+   "got": "default-src 'self'; img-src 'self' data:; style-src 'self' '",
+   "pass": true
+  },
+  {
+   "area": "Security headers",
+   "test": "X-Content-Type-Options",
+   "expected": "present",
+   "got": "nosniff",
+   "pass": true
+  },
+  {
+   "area": "Security headers",
+   "test": "X-Frame-Options",
+   "expected": "present",
+   "got": "DENY",
+   "pass": true
+  },
+  {
+   "area": "Security headers",
+   "test": "Referrer-Policy",
+   "expected": "present",
+   "got": "no-referrer",
+   "pass": true
+  },
+  {
+   "area": "Security headers",
+   "test": "Permissions-Policy",
+   "expected": "present",
+   "got": "camera=(), microphone=(), geolocation=()",
+   "pass": true
+  },
+  {
+   "area": "CSRF",
+   "test": "POST /api/chat without token",
+   "expected": "400",
+   "got": "400",
+   "pass": true
+  },
+  {
+   "area": "CSRF",
+   "test": "POST /api/book without token",
+   "expected": "400",
+   "got": "400",
+   "pass": true
+  },
+  {
+   "area": "CSRF",
+   "test": "POST /staff/login without token",
+   "expected": "400",
+   "got": "400",
+   "pass": true
+  },
+  {
+   "area": "Brute force",
+   "test": "7 wrong passwords in a row",
+   "expected": "200 x5 then 429",
+   "got": "200 200 200 200 200 429 429",
+   "pass": true
+  },
+  {
+   "area": "Injection",
+   "test": "script in URL path",
+   "expected": "404, not reflected",
+   "got": "404",
+   "pass": true
+  },
+  {
+   "area": "Injection",
+   "test": "script in booking contact field",
+   "expected": "400, rejected",
+   "got": "400",
+   "pass": true
+  },
+  {
+   "area": "Path traversal",
+   "test": "..%2f in chart name",
+   "expected": "404/302",
+   "got": "404",
+   "pass": true
+  }
+ ]
+}

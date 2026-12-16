@@ -11,6 +11,7 @@ Privacy by design:
 import io
 import json
 import os
+import time
 import re
 import secrets
 from datetime import date, timedelta
@@ -132,6 +133,23 @@ def record_visit(resp):
     if (request.method == "GET" and request.endpoint in PUBLIC_PAGES
             and resp.status_code == 200):
         safe_log("Visits", {"page": request.path, "date": date.today().isoformat()})
+    return resp
+
+
+@app.after_request
+def security_headers(resp):
+    """Standard hardening headers (found missing by the security assessment, chapter 16)."""
+    resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+    resp.headers.setdefault("X-Frame-Options", "DENY")
+    resp.headers.setdefault("Referrer-Policy", "no-referrer")
+    resp.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    resp.headers.setdefault("Content-Security-Policy",
+                            "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
+                            "script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'")
+    if request.path.startswith("/staff"):
+        resp.headers["Cache-Control"] = "no-store"       # staff pages are never cached by the browser
+    if os.environ.get("COOKIE_SECURE") == "1":
+        resp.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
     return resp
 
 
@@ -293,20 +311,40 @@ def api_feedback():
 
 
 # ------------------------------------------------------------------ staff area
+_FAILS = {}                  # address -> times of wrong passwords (memory only, never written to disk)
+LOGIN_MAX, LOGIN_WINDOW = 5, 15 * 60
+
+
+def _login_locked(who):
+    now = time.time()
+    _FAILS[who] = [t for t in _FAILS.get(who, []) if now - t < LOGIN_WINDOW]
+    if len(_FAILS[who]) >= LOGIN_MAX:
+        return int(LOGIN_WINDOW - (now - _FAILS[who][0]))
+    return 0
+
+
 @app.route("/staff/login", methods=["GET", "POST"])
 def staff_login():
     error = None
     if request.method == "POST":
         check_csrf()
+        who = request.remote_addr or "?"
+        left = _login_locked(who)
+        if left:                                   # too many wrong passwords: wait (kept in memory only)
+            error = (f"محاولات كتيرة. جرّب بعد {left // 60 + 1} دقيقة" if ui_lang() == "ar"
+                     else f"Too many attempts. Try again in {left // 60 + 1} minute(s)")
+            return render_template("staff/login.html", error=error), 429
         if (request.form.get("username") == config.STAFF_USERNAME and
                 check_password_hash(config.STAFF_PASSWORD_HASH, request.form.get("password", ""))):
             keep = {k: session[k] for k in ("ui_lang", "lang") if k in session}
             session.clear()
             session.update(keep)                  # keep the chosen language after login
             session["staff"] = True
+            _FAILS.pop(who, None)
             session.permanent = True
             nxt = request.args.get("next", "")
             return redirect(nxt if nxt.startswith("/staff") else url_for("staff_dashboard"))
+        _FAILS.setdefault(who, []).append(time.time())
         error = ("اسم المستخدم أو كلمة المرور غير صحيحة" if ui_lang() == "ar"
                  else "Incorrect username or password")
     return render_template("staff/login.html", error=error)

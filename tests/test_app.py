@@ -136,3 +136,20 @@ def test_all_articles_render_both_languages(client):
         for a in ARTICLES:
             assert a["title"]["ar"] and a["title"]["en"] and a["body"]["ar"] and a["body"]["en"]
             assert client.get(f"/awareness/{a['slug']}").status_code == 200
+
+
+def test_security_headers(client):
+    r = client.get("/")
+    for h in ("Content-Security-Policy", "X-Content-Type-Options", "X-Frame-Options", "Referrer-Policy"):
+        assert h in r.headers
+
+
+def test_staff_login_locks_after_five_failures(client):
+    app_module._FAILS.clear()
+    client.get("/staff/login")
+    with client.session_transaction() as s:
+        s["csrf"] = "t"
+    codes = [client.post("/staff/login", data={"username": "staff", "password": "bad%d" % i, "csrf": "t"}).status_code
+             for i in range(6)]
+    assert codes[:5] == [200] * 5 and codes[5] == 429
+    app_module._FAILS.clear()
