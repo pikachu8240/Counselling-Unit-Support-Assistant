@@ -1,4 +1,4 @@
-"""Evaluate the assistant.  Usage:  python evaluate.py   (run train.py first)
+"""Evaluate the assistant.  Usage:  python ml/evaluate.py   (run train.py first)
 
 Produces in reports/:
   metrics.json             all numbers shown on the staff Evaluation page
@@ -26,10 +26,11 @@ from sklearn.metrics import (accuracy_score, classification_report,
                              confusion_matrix)
 from sklearn.model_selection import StratifiedKFold, cross_val_predict, train_test_split
 
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import config
 from core.crisis import KeywordLayer
 from core.model import CRISIS, LABELS, Assistant, build_pipeline
-from train import choose_threshold, load_training
+from ml.train import choose_threshold, load_training
 
 SEED = 42
 R = config.REPORTS_DIR

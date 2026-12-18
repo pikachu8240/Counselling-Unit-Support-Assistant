@@ -27,7 +27,7 @@ Home, Chat, Awareness (18 articles), Contact, Privacy, Staff login, Staff dashbo
 | `config.py` | unit contacts, working days, booking times, paths, staff login |
 | `core/excel_db.py` | the only writer of `bookings.xlsx` (sheets Bookings, Stats, Visits, Feedback); no names or chat text |
 | `templates/`, `static/` | pages, Sage design (light/dark, Arabic RTL), `chat.js` |
-| `train_large.py`, `evaluate.py`, `tools/` | train, evaluate, compare models, security check |
+| `ml/train_large.py`, `evaluate.py`, `tools/` | train, evaluate, compare models, security check |
 | `tests/test_app.py` | 15 automated tests (`python -m pytest -q`) |
 
 ## What is stored

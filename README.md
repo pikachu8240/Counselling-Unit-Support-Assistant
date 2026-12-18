@@ -18,7 +18,7 @@ diagnoses and never gives treatment advice.
 | Folder | What is in it |
 |---|---|
 | `app.py`, `config.py`, `core/`, `templates/`, `static/` | the Flask application |
-| `data/`, `models/`, `train_large.py`, `evaluate.py`, `tools/` | training data, saved model, training / evaluation / security scripts |
+| `data/`, `models/`, `ml/train_large.py`, `evaluate.py`, `tools/` | training data, saved model, training / evaluation / security scripts |
 | `notebooks/` | Google Colab notebooks, one per model + a comparison |
 | `reports/` | metrics, confusion matrices, security assessment (generated) |
 | `tests/` | 15 automated tests |
@@ -26,21 +26,20 @@ diagnoses and never gives treatment advice.
 | `docs/presentation/` | English presentation (PPTX, PDF) |
 | `docs/models/` | intent models report (PDF) |
 | `docs/arabic/` | Arabic report, presentation, team guide and one file per team member (`members/`) |
-| `docs/demo/` | the two 1080p videos |
+| `docs/demo/` | the five 1080p videos |
 | `docs/screenshots/`, `docs/figures/` | images used by the documents |
 
 ### Deliverables
 
 | Item | File |
 |---|---|
-| Technical report (English, 95 pages, Times 12, 19 chapters + screenshots and confusion matrices) | [`docs/report/Technical_Report.pdf`](docs/report/Technical_Report.pdf) / [`.docx`](docs/report/Technical_Report.docx) |
+| Technical report (English, 95 pages, Times 12, 19 chapters + screenshots and confusion matrices) | [`docs/report/Counselling_Unit_Support_Assistant_Report.pdf`](docs/report/Counselling_Unit_Support_Assistant_Report.pdf) / [`.docx`](docs/report/Counselling_Unit_Support_Assistant_Report.docx) |
 | Presentation (English, 66 slides, animated, both videos embedded) | [`docs/presentation/Presentation.pptx`](docs/presentation/Presentation.pptx) / [`.pdf`](docs/presentation/Presentation.pdf) |
 | Intent models report (5 models, confusion matrices) | [`docs/models/Models_Report.pdf`](docs/models/Models_Report.pdf) |
 | Google Colab notebooks (one per model + comparison) | [`notebooks/`](notebooks/) |
 | Arabic report, presentation (PPTX + PDF), team guide and one file per member | [`docs/arabic/`](docs/arabic/) |
 | Application guide | [`docs/APPLICATION_GUIDE.md`](docs/APPLICATION_GUIDE.md) |
-| 1080p video: tour of the whole site | [`docs/demo/Demo_Site_Tour_1080p.mp4`](docs/demo/Demo_Site_Tour_1080p.mp4) |
-| 1080p video: a student books a session | [`docs/demo/Demo_Student_Journey_1080p.mp4`](docs/demo/Demo_Student_Journey_1080p.mp4) |
+| 1080p videos: [site tour](docs/demo/Demo_Site_Tour_1080p.mp4), [student journey](docs/demo/Demo_Student_Journey_1080p.mp4), [Arabic + crisis](docs/demo/Demo_Arabic_and_Crisis_1080p.mp4), [staff area](docs/demo/Demo_Staff_Area_1080p.mp4), [phone booking](docs/demo/Demo_Phone_Booking_1080x1920.mp4) | [`docs/demo/`](docs/demo/) |
 | Data card · model card · privacy statement · trick-testing log · deploy guide | [`docs/`](docs/) |
 
 **Contents:** [Status vs. the brief](#1-status-against-the-instructors-brief) · [Student journey](#2-how-it-works-the-students-side) · [Staff side](#3-the-staff-side) · [The AI](#4-the-ai-models-training-and-results) · [Sensitive words](#5-crisis-keywords-the-sensitive-words) · [Data](#6-data) · [Privacy](#7-privacy-and-the-excel-file) · [Run / deploy / .exe](#8-run-deploy-build-an-exe) · [Repo map](#9-repository-map) · [Open items](#10-what-is-still-open-honest-list)
@@ -137,9 +136,9 @@ Staff see bookings and **anonymous statistics only** (no chat text exists to sho
 | 1 | 366 hand-written seed messages (booking 65, services 60, stress 81, crisis 82, other 78; ~68% Arabic, 32% English) | `data/messages.csv` |
 | 2 | **Baseline (v3):** Naive Bayes vs Logistic Regression, 5-fold CV, threshold from out-of-fold probabilities | `train.py` |
 | 3 | **Large set (v4):** 200,073 rows built by `tools/generate_large.py` + `tools/grammar.py` (150,000 from a slot grammar, 50,000 variants of seeds: typos, elongation, hamza, Franco-Arabic, emoji) | `data/messages_large.csv` |
-| 4 | **Over-fitting guard:** 20% of the seeds (73 real messages) are removed *before* generation and used only for evaluation; the three test sets are excluded by text | `train_large.py` |
-| 5 | Train Logistic Regression on the large set, pick the crisis threshold, save the model | `python train_large.py --save` |
-| 6 | Full evaluation + PASS/FAIL gate | `python evaluate.py` |
+| 4 | **Over-fitting guard:** 20% of the seeds (73 real messages) are removed *before* generation and used only for evaluation; the three test sets are excluded by text | `ml/train_large.py` |
+| 5 | Train Logistic Regression on the large set, pick the crisis threshold, save the model | `python ml/train_large.py --save` |
+| 6 | Full evaluation + PASS/FAIL gate | `python ml/evaluate.py` |
 | 7 | Compare five classifiers | `python tools/compare_models.py` |
 
 **Honest note about the "200,000 messages":** they are *generated* from the team's seed messages and a grammar. Their real diversity is bounded by those templates. Nothing here is real student text.
@@ -168,7 +167,7 @@ Per class (deployed model, 73 messages):
 | other | 0.83 | 0.71 | 0.77 | 14 |
 | **macro avg** | 0.81 | 0.80 | **0.80** | 73 |
 
-Separate never-trained test sets (`python evaluate.py`, `reports/metrics.json`):
+Separate never-trained test sets (`python ml/evaluate.py`, `reports/metrics.json`):
 
 | Test | Result |
 |---|---|
@@ -257,11 +256,11 @@ python -m venv venv && venv\Scripts\activate      # macOS/Linux: source venv/bin
 pip install -r requirements.txt
 python START_HERE.py        # or: python app.py
 python -m pytest -q         # 13 automated tests
-python try_model.py         # try the AI on your own messages
+python ml/try_model.py         # try the AI on your own messages
 ```
 
-Retrain / re-evaluate: `python train_large.py --save` (deployed model) · `python evaluate.py` · `python tools/compare_models.py`.
-> `python train.py` trains the *small* baseline from `messages.csv` and **overwrites** the deployed model file; use it only for comparison.
+Retrain / re-evaluate: `python ml/train_large.py --save` (deployed model) · `python ml/evaluate.py` · `python tools/compare_models.py`.
+> `python ml/train.py` trains the *small* baseline from `messages.csv` and **overwrites** the deployed model file; use it only for comparison.
 
 **Change the staff password** (default `staff` / `change-me-now`):
 ```bash
@@ -270,7 +269,7 @@ set STAFF_PASSWORD_HASH=<output>   &   set SECRET_KEY=<long random string>
 ```
 Replace the placeholder unit contacts in `config.py` (`UNIT = {...}`).
 
-**Windows .exe.** An .exe can only be built on Windows. Two ways: run `build_exe.bat` on a Windows PC, or use GitHub: *Actions → "Build Windows EXE" → Run workflow*; the `CounsellingAssistant` folder (containing the `.exe`) appears as a downloadable artifact. (Not yet test-run on Windows.)
+**Windows .exe.** An .exe can only be built on Windows. Two ways: run `windows_app/build_exe.bat` on a Windows PC, or use GitHub: *Actions → "Build Windows EXE" → Run workflow*; the `CounsellingAssistant` folder (containing the `.exe`) appears as a downloadable artifact. (Not yet test-run on Windows.)
 
 **Deploy.** `gunicorn wsgi:application` (entry point `wsgi.py`); see `docs/DEPLOY.md`. GitHub Pages cannot run Flask; PythonAnywhere is recommended because it keeps the Excel file. **Deploy only with the unit's approval** (brief).
 
@@ -284,10 +283,10 @@ Replace the placeholder unit contacts in `config.py` (`UNIT = {...}`).
 app.py                Flask app: pages, /api/chat, /api/book, staff area
 config.py             unit contacts, staff login, paths, booking options
 START_HERE.py         one-command local run (installs what is missing)
-RUN_WINDOWS.bat / RUN_MAC_LINUX.sh / build_exe.bat / desktop_app.py   launchers and .exe build
-train_large.py        trains the deployed model on the large set (+ over-fitting check)
-train.py              small baseline (NB vs LR, 5-fold CV)
-evaluate.py           metrics, confusion matrix, crisis gate, robustness
+RUN_WINDOWS.bat / RUN_MAC_LINUX.sh / windows_app/build_exe.bat / windows_app/desktop_app.py   launchers and .exe build
+ml/train_large.py     trains the deployed model on the large set (+ over-fitting check)
+ml/train.py           small baseline (NB vs LR, 5-fold CV)
+ml/evaluate.py        metrics, confusion matrix, crisis gate, robustness
 core/                 text_clean.py · crisis.py (Layer 1) · model.py (Layer 2) · content.py · articles.py · i18n.py · excel_db.py
 data/                 seed messages, large generated set, three test sets, keyword list
 tools/                generate_large.py · grammar.py · compare_models.py · suggest_keywords.py
@@ -295,7 +294,9 @@ reports/              metrics.json, large_training.json, model_comparison_large.
 templates/ static/    pages, CSS, JavaScript, fonts (Readex Pro, self-hosted)
 docs/                 data card, model card, privacy statement, flowchart, trick-testing log, deploy guide,
                       screenshots/, figures/, demo/ (video), presentation/, report/ (PDF + source to rebuild it)
-tests/                13 pytest tests
+windows_app/         desktop launcher and .exe build
+notebooks/           Google Colab notebooks (one per model)
+tests/               15 pytest tests
 ```
 
 **Technical report (English, 95 pages; PDF and Word):** abstract, introduction, contents, lists of figures and tables, requirements, architecture, methodology, code walk-through, user journeys (student and staff) with real transcripts, the crisis keywords, results, testing, limitations, deployment, references. Rebuild: `pip install reportlab arabic-reshaper python-bidi matplotlib pillow python-pptx` then `python docs/report/source/build_report.py` (names, doctor and logos: `docs/report/source/team.json`, `logos/`) and `python docs/report/source/build_slides.py` for the slides.

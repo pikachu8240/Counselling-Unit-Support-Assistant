@@ -1,6 +1,6 @@
 """Train the intent classifier and choose the crisis threshold.
 
-Usage:  python train.py
+Usage:  python ml/train.py
 
 Steps
 1. Load data/messages.csv and check it meets the brief (>=250 rows, >=40/class)
@@ -22,6 +22,7 @@ import pandas as pd
 from sklearn.metrics import f1_score, recall_score
 from sklearn.model_selection import StratifiedKFold, cross_val_predict
 
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import config
 from core.crisis import KeywordLayer
 from core.model import CRISIS, LABELS, build_pipeline

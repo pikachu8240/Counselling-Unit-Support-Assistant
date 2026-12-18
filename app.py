@@ -1,7 +1,7 @@
 """Counselling Unit Support Assistant — Flask application.
 
 Run:   python app.py      then open http://127.0.0.1:5000
-(train the model first with:  python train.py  &&  python evaluate.py)
+(train the model first with:  python ml/train.py  &&  python ml/evaluate.py)
 
 Privacy by design:
   * chat messages are analysed in memory and never written anywhere
@@ -446,8 +446,8 @@ def staff_evaluation():
     return render_template("staff/evaluation.html", m=load("metrics.json"),
                            sel=load("model_selection.json"), trick=trick,
                            rep=load("model_report.json"), big=load("model_comparison_large.json"), bigtrain=load("large_training.json"),
-                           plan=__import__("model_report").PLAN_AR if ui_lang() == "ar"
-                           else __import__("model_report").PLAN_EN)
+                           plan=__import__("ml.model_report", fromlist=["PLAN_EN"]).PLAN_AR if ui_lang() == "ar"
+                           else __import__("ml.model_report", fromlist=["PLAN_EN"]).PLAN_EN)
 
 
 @app.route("/staff/try", methods=["GET", "POST"])

@@ -1,7 +1,7 @@
 """Try the AI from the command line.  Usage:
-    python try_model.py                      # interactive: type messages, Enter on empty line to quit
-    python try_model.py "قلقان من الامتحان"   # one message
-    python try_model.py --file my_tests.txt  # one message per line, prints a summary table
+    python ml/try_model.py                      # interactive: type messages, Enter on empty line to quit
+    python ml/try_model.py "قلقان من الامتحان"   # one message
+    python ml/try_model.py --file my_tests.txt  # one message per line, prints a summary table
 
 Shows, for every message: the cleaned text, Layer 1 (keyword hits), Layer 2
 (probability of each of the 5 classes vs the crisis threshold) and the final
@@ -9,6 +9,7 @@ decision. Nothing is saved.
 """
 import sys
 
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import config
 from core.model import Assistant
 

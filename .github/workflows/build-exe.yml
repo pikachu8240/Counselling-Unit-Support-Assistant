@@ -13,6 +13,6 @@ jobs:
           pyinstaller --noconfirm --name CounsellingAssistant --onedir
           --add-data "templates;templates" --add-data "static;static" --add-data "data;data"
           --add-data "models;models" --add-data "reports;reports"
-          --collect-submodules sklearn desktop_app.py
+          --collect-submodules sklearn --paths . --hidden-import ml.model_report windows_app/desktop_app.py
       - uses: actions/upload-artifact@v4
         with: { name: CounsellingAssistant-windows, path: dist/CounsellingAssistant }

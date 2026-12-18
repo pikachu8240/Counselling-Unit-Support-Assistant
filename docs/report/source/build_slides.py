@@ -156,11 +156,12 @@ def divider(num, title, sub, notes=""):
     text(s, SW - 1.2, SH - 0.45, 0.7, 0.3, str(_n[0]), size=10, color=LT, align=PP_ALIGN.RIGHT)
     return s
 
-def video_slide(title, section, mp4, poster, notes):
+def video_slide(title, section, mp4, poster, notes, portrait=False):
     s = new_slide(title, section, notes)
     path = os.path.join(REPO, "docs", "demo", mp4)
     if os.path.exists(path):
-        s.shapes.add_movie(path, Inches(1.6), Inches(1.4), Inches(10.1), Inches(5.68), poster_frame_image=P("figures", poster), mime_type="video/mp4")
+        if portrait: s.shapes.add_movie(path, Inches(5.0), Inches(1.3), Inches(3.2), Inches(5.7), poster_frame_image=P("figures", poster), mime_type="video/mp4")
+        else: s.shapes.add_movie(path, Inches(1.6), Inches(1.4), Inches(10.1), Inches(5.68), poster_frame_image=P("figures", poster), mime_type="video/mp4")
     return s
 
 # ===================================================================== 1 TITLE
@@ -371,13 +372,16 @@ for fn, ttl in [("home_en.jpg", "Home page"), ("chat_conv.jpg", "Chat"), ("chat_
 divider("07", "Demo videos", "Part 1: tour of the whole site. Part 2: a student books a session", "(10 s)")
 video_slide("Demo video, part 1: the whole site (2 min)", "Demo", "Demo_Site_Tour_1080p.mp4", "poster_tour.jpg", "(2 min) Play the video: home, chat, booking with calendar and validation, crisis screen, articles, staff login, dashboard, AI test bench, evaluation.")
 video_slide("Demo video, part 2: a student books a session (1.5 min)", "Demo", "Demo_Student_Journey_1080p.mp4", "poster_journey.jpg", "(1.5 min) Student enters, switches language, asks questions, books with the calendar, phone validation, booking ID, leaves.")
+video_slide("Demo video, part 3: Arabic interface and the crisis screen (40 s)", "Demo", "Demo_Arabic_and_Crisis_1080p.mp4", "poster_arabic.jpg", "(40 s) Right-to-left Arabic; a danger message stops the chat before any reply.")
+video_slide("Demo video, part 4: the staff area (75 s)", "Demo", "Demo_Staff_Area_1080p.mp4", "poster_staff.jpg", "(75 s) Login, dashboard, AI test bench with both crisis layers, evaluation page, logout.")
+video_slide("Demo video, part 5: booking from a phone (47 s)", "Demo", "Demo_Phone_Booking_1080x1920.mp4", "poster_phone.jpg", "(47 s) The same site on a phone: chat and booking with calendar.", portrait=True)
 
 # ===================================================================== SECTION 8
 divider("08", "Deployment", "From the laptop to the unit's computer", "(10 s)")
 s = new_slide("Running and deploying the site", "Deployment", "(60 s) GitHub Pages cannot run Flask. Local run with one command; a Windows program through GitHub Actions; hosting only with the unit's approval.")
 table(s, 0.7, 1.5, 6.3, [2.4, 3.9], [["Option", "Notes"], ["python START_HERE.py", "installs what is missing, opens localhost:5000"], ["RUN_WINDOWS.bat / .sh", "double-click launchers"], ["Windows .exe", "GitHub Actions on a Windows runner (not yet run on Windows)"], ["PythonAnywhere", "recommended host; keeps the Excel file; HTTPS"], ["Unit PC / server", "best match: the file stays on the unit's computer"]], size=12, rowh=0.7, first_bold=True)
 table(s, 7.3, 1.5, 5.5, [2.2, 3.3], [["Setting", "How"], ["Staff password", "STAFF_PASSWORD_HASH"], ["Session secret", "SECRET_KEY"], ["HTTPS cookie", "COOKIE_SECURE=1"], ["Unit contacts", "config.py"]], size=12, rowh=0.6, first_bold=True)
-text(s, 7.3, 4.8, 5.5, 1.6, "Rebuild every number:  python train_large.py --save · python evaluate.py · python tools/compare_models.py · python tools/security_check.py · python -m pytest -q", size=12, color=GREY)
+text(s, 7.3, 4.8, 5.5, 1.6, "Rebuild every number:  python ml/train_large.py --save · python ml/evaluate.py · python tools/compare_models.py · python tools/security_check.py · python -m pytest -q", size=12, color=GREY)
 
 # ===================================================================== SECTION 9
 divider("09", "Security", "A black-box check: what held, what was fixed", "(10 s)")

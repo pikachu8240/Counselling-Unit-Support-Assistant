@@ -24,7 +24,7 @@ GitHub **is** useful as the source of the code: every host below can pull direct
    cd Counselling-Unit-Support-Assistant
    python3 -m venv venv && source venv/bin/activate
    pip install -r requirements.txt
-   python train.py && python evaluate.py && python model_report.py
+   python ml/train.py && python ml/evaluate.py && python ml/model_report.py
    ```
 3. **Web → Add a new web app → Manual configuration** (same Python version as the venv).
 4. Set *Virtualenv* to `/home/<you>/Counselling-Unit-Support-Assistant/venv`.

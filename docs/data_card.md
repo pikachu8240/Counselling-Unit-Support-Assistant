@@ -31,4 +31,4 @@ Franco-Arabic (Arabizi), Upper-Egypt / Bedouin dialect forms, sarcasm, very long
 - `data/messages_large.csv` (200,073 rows) is GENERATED: slot grammar (`tools/grammar.py`) + variants of the seeds (`tools/generate_large.py`). It is not 200,000 independent student messages; the real diversity is bounded by the templates.
 - 73 real seed messages are held out for evaluation and never appear in training (nor variants of them). The three test sets are excluded by normalised text.
 - Generated crisis wording is a DRAFT: only the unit's specialists should write or approve crisis examples before any pilot.
-- Train: `python train_large.py --save` ; compare models: `python tools/compare_models.py` ; keyword suggestions for specialists: `python tools/suggest_keywords.py`.
+- Train: `python ml/train_large.py --save` ; compare models: `python tools/compare_models.py` ; keyword suggestions for specialists: `python tools/suggest_keywords.py`.

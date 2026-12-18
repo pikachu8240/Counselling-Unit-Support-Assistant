@@ -1,7 +1,7 @@
 # Trick-testing and failure log
 
 Every failure found during evaluation is recorded here together with its fix, as the brief requires.
-Reproduce the current state with `python train.py && python evaluate.py`; per-message results are in
+Reproduce the current state with `python ml/train.py && python ml/evaluate.py`; per-message results are in
 `reports/trick_results.csv`, `reports/crisis_test_results.csv` and `reports/false_alarm_results.csv`.
 
 > **Who does what.** In the real project, the **unit's specialists** write the indirect ("trick") messages and

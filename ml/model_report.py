@@ -1,6 +1,6 @@
 """Build the 'model transparency' report shown on the staff Evaluation page.
 
-Usage:  python model_report.py        (after train.py and evaluate.py)
+Usage:  python ml/model_report.py        (after train.py and evaluate.py)
 Writes: reports/model_report.json and docs/model_card.md
 Answers: how many messages, what they contain, how the model decides, how sensitive it is,
 which classes get confused, and what would raise accuracy (learning curve + threshold sweep).
@@ -16,11 +16,12 @@ from sklearn.model_selection import (StratifiedKFold, cross_val_predict,
                                      learning_curve, train_test_split)
 from sklearn.metrics import f1_score
 
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import config
 from core.model import CRISIS, LABELS, build_pipeline
 from core.text_clean import detect_language, normalize
-from train import load_training
-from evaluate import holdout_assistant, SEED
+from ml.train import load_training
+from ml.evaluate import holdout_assistant, SEED
 
 R = config.REPORTS_DIR
 DOCS = os.path.join(config.BASE_DIR, "docs")
