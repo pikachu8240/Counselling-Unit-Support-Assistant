@@ -7,9 +7,9 @@ from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.util import Inches, Pt
 from PIL import Image
-HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 G = lambda *a: os.path.join(REPO, *a)
-OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "العرض_التقديمي_العربي.pptx")
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(HERE), "Arabic_Presentation.pptx")
 TEAM = json.load(open(G("docs/report/source/team.json"), encoding="utf-8")); NAMES = [m["name"] for m in TEAM["students"]]
 TEAL = RGBColor(0x11, 0x70, 0x5F); DARK = RGBColor(0x2B, 0x21, 0x18); CREAM = RGBColor(0xFA, 0xF6, 0xEE); GREY = RGBColor(0x6B, 0x72, 0x80); WHITE = RGBColor(255, 255, 255); LINE = RGBColor(0xD8, 0xD2, 0xC4); RED = RGBColor(0xB3, 0x26, 0x1E)
 FONT = "Arial"; SW, SH = 13.333, 7.5

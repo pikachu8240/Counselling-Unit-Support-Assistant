@@ -13,15 +13,31 @@ diagnoses and never gives treatment advice.
 > ولو الطالب كتب حاجة فيها خطر بيقفل الشات ويعرض 16328 وأرقام الوحدة. الموديل Logistic Regression متدرب على داتا كبيرة
 > (~200 ألف تنويعة متولدة + 366 رسالة أصلية)، وفيه قايمة كلمات حساسة كطبقة أولى. التفاصيل كلها تحت.
 
+### Repository map
+
+| Folder | What is in it |
+|---|---|
+| `app.py`, `config.py`, `core/`, `templates/`, `static/` | the Flask application |
+| `data/`, `models/`, `train_large.py`, `evaluate.py`, `tools/` | training data, saved model, training / evaluation / security scripts |
+| `notebooks/` | Google Colab notebooks, one per model + a comparison |
+| `reports/` | metrics, confusion matrices, security assessment (generated) |
+| `tests/` | 15 automated tests |
+| `docs/report/` | English technical report (PDF, Word) and its build source |
+| `docs/presentation/` | English presentation (PPTX, PDF) |
+| `docs/models/` | intent models report (PDF) |
+| `docs/arabic/` | Arabic report, presentation, team guide and one file per team member (`members/`) |
+| `docs/demo/` | the two 1080p videos |
+| `docs/screenshots/`, `docs/figures/` | images used by the documents |
+
 ### Deliverables
 
 | Item | File |
 |---|---|
 | Technical report (English, 95 pages, Times 12, 19 chapters + screenshots and confusion matrices) | [`docs/report/Technical_Report.pdf`](docs/report/Technical_Report.pdf) / [`.docx`](docs/report/Technical_Report.docx) |
-| Presentation (English, 66 slides, animated, both videos embedded) | [`docs/presentation/Presentation.pptx`](docs/presentation/Presentation.pptx) |
+| Presentation (English, 66 slides, animated, both videos embedded) | [`docs/presentation/Presentation.pptx`](docs/presentation/Presentation.pptx) / [`.pdf`](docs/presentation/Presentation.pdf) |
 | Intent models report (5 models, confusion matrices) | [`docs/models/Models_Report.pdf`](docs/models/Models_Report.pdf) |
 | Google Colab notebooks (one per model + comparison) | [`notebooks/`](notebooks/) |
-| Arabic report, presentation and team guide | [`docs/arabic/`](docs/arabic/) |
+| Arabic report, presentation (PPTX + PDF), team guide and one file per member | [`docs/arabic/`](docs/arabic/) |
 | Application guide | [`docs/APPLICATION_GUIDE.md`](docs/APPLICATION_GUIDE.md) |
 | 1080p video: tour of the whole site | [`docs/demo/Demo_Site_Tour_1080p.mp4`](docs/demo/Demo_Site_Tour_1080p.mp4) |
 | 1080p video: a student books a session | [`docs/demo/Demo_Student_Journey_1080p.mp4`](docs/demo/Demo_Student_Journey_1080p.mp4) |

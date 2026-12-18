@@ -3,8 +3,8 @@
 import os, sys, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from arlib import ArDoc
-HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
-FONT = sys.argv[1] if len(sys.argv) > 1 else "Arial"; OUT = sys.argv[2] if len(sys.argv) > 2 else HERE
+HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+FONT = sys.argv[1] if len(sys.argv) > 1 else "Arial"; OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.dirname(HERE)
 G = lambda *a: os.path.join(REPO, *a)
 LG = [G("docs/report/source/logos", f) for f in ("university.png", "faculty.png", "department.png")]
 TEAM = json.load(open(G("docs/report/source/team.json"), encoding="utf-8"))
@@ -141,7 +141,7 @@ d.bullets(["كل البيانات والكلمات والردود والمقال
 d.h1("16. العمل المستقبلي والخاتمة")
 d.bullets(["مراجعة الأخصائي للبيانات والكلمات والمقالات وكتابة مجموعة اختبار أزمات جديدة.", "مستويات خطورة وحوار أزمة موسّع (فقط بموافقة الأخصائي لأن التكليف يوقف المحادثة عند الأزمة).", "قاعدة بيانات وإشعارات وحسابات للمرشدين ونشر حقيقي بعد موافقة الوحدة."])
 d.para("بُني المشروع كبوابة آمنة للطلاب: تحجز دون اسم، وتعرف متى يجب أن تتوقف وتحوّل الطالب إلى إنسان. أهم ما فيه ليس رقم الدقة بل التصميم: الأمان قبل الدقة، والردود المعتمدة فقط، وصدق التقرير في حدود ما قيس وما لم يُقس.")
-d.save(os.path.join(OUT, "التقرير_الفني_العربي.docx"))
+d.save(os.path.join(OUT, "Arabic_Report.docx"))
 
 # =================================================================== GUIDE
 g = ArDoc(FONT); g.footer("مساعد وحدة الإرشاد · شرح المشروع للفريق")
@@ -172,5 +172,5 @@ g.para("**لتحويله لموقع حقيقي:** نطاق وHTTPS مع nginx و
 g.h1("7. كيف نشغّل ونعرض المشروع")
 g.code("python START_HERE.py     # (أو RUN_WINDOWS.bat بنقرتين على ويندوز)\n# ثم افتح http://127.0.0.1:5000\n# موظف: /staff/login  (staff / change-me-now - غيّرها قبل أي استخدام حقيقي)")
 g.bullets(["**ملفات التسليم:** التقرير (PDF وWord، إنجليزي وعربي)، العرض (PPTX، إنجليزي وعربي)، فيديوهان 1080p (جولة كاملة + طالب يحجز)، تقرير النماذج وأوراق Colab، والمستودع.", "**العرض 10 دقائق:** الفكرة والمشكلة (1.5 د) ← الـ workflows والفيديو (2 د) ← البيانات والنماذج (1.5 د) ← طبقتا الأزمة والنتائج (2 د) ← التطبيق والخصوصية والأمان (1.5 د) ← القيود والأسئلة (1.5 د).", "**أسئلة متوقعة:** لماذا لا ChatGPT؟ (لأن الرد المولّد يصعب اختباره والتحكم فيه في مجال حساس). لماذا إنذارات كاذبة 13.8%؟ (الأمان أهم). هل 100% حقيقية؟ (نتيجة تطوير، ونحتاج اختباراً جديداً من الأخصائي). أين تُحفظ بياناتي؟ (لا أسماء ولا نصوص، فقط Excel محلي)."])
-g.save(os.path.join(OUT, "شرح_المشروع_للفريق.docx"))
+g.save(os.path.join(OUT, "Team_Guide_AR.docx"))
 print("ok")
