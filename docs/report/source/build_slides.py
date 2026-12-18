@@ -342,6 +342,31 @@ s = new_slide("Who presents what (proposed)", "Organization", "(20 s) Edit the n
 parts = [("Idea, problem, solution", "1.5 min"), ("Workflows and demo videos", "2 min"), ("Data and the five models", "1.5 min"), ("Two-layer crisis detection and results", "2 min"), ("Application, privacy, security", "1.5 min"), ("Limitations, next steps, questions", "1.5 min")]
 table(s, 1.2, 1.6, 10.9, [5.4, 1.4, 4.1], [["Part", "Time", "Presenter"]] + [[parts[i][0], parts[i][1], names[i]] for i in range(6)], size=15, rowh=0.7)
 
+ROLES = [
+ ("Idea owner, architecture, message-model training", ["The idea: a private 24/7 front door that books a session without a name and never improvises in a crisis.", "Drew the architecture first (browser, Flask, crisis check, intent model, approved replies, Excel, staff area); every later change was checked against it.", "Trained six model versions: 366 seed messages, then a 200,073-row set (150k grammar + 50k variants + 73 real held-out).", "Compared 5 models; kept Logistic Regression: accuracy 80.8%, crisis recall 100%, false alarms 13.8% (Random Forest 32.8%).", "Chose the crisis threshold 0.0538 from hold-out probabilities; wrote the deployment guide and Windows build."]),
+ ("Data and crisis wording", ["Wrote and cleaned 366 seed messages in Egyptian Arabic and English, with slang and typing mistakes.", "Built the three test sets the model never trains on: 36 crisis, 24 indirect 'trick' messages, and a false-alarm set.", "Kept the 135-entry sensitive-word list; added 11 words after two misses.", "Sensitive words stay a draft until the unit's specialist approves them."]),
+ ("Front end and user experience", ["Built the Sage design: green theme, light/dark, right-to-left Arabic, mobile layout.", "Chat page, booking form with month calendar, contact field per method, red emergency banner, articles page.", "Tested every page in both languages on desktop and phone widths; produced the screenshots."]),
+ ("Testing and security", ["Wrote 15 automated tests and the 29-check security test.", "The test found two real gaps (no security headers, no lock-out); both fixed: 29 / 29 pass.", "Ran the manual trick tests and kept the log."]),
+ ("Back end, bookings and privacy", ["Flask routes, sessions, CSRF, and the single Excel writer log_to_excel() with a schema guard.", "bookings.xlsx: Bookings, Stats, Visits, Feedback; no name, chat text, IP or e-mail is stored.", "Wrote the privacy statement shown on the site."]),
+ ("Documentation, presentation and videos", ["Report, README, data card, model card and deployment guide, rebuilt from one script so numbers agree.", "This presentation and the two 1080p demo videos."]),
+]
+for i, (role, pts) in enumerate(ROLES):
+    s = new_slide(names[i], "Organization", "(20 s) " + role)
+    card(s, 0.7, 1.45, 11.9, 0.9, role, "", TEAL, tsize=22)
+    bullets(s, 0.9, 2.6, 11.5, pts, size=17, gap=10, h=4.2)
+s = new_slide("How the deployment works, step by step", "Deployment", "(60 s) Not published yet: a public pilot needs the unit's approval.")
+table(s, 0.7, 1.45, 11.9, [2.2, 9.7], [["Step", "What happens"], ["1 Source", "GitHub repository is the single source; every host pulls from it"], ["2 Server", "Flask runs through wsgi.py (PythonAnywhere: clone, virtualenv, pip install, Web tab to wsgi.py)"], ["3 Settings", "SECRET_KEY, STAFF_PASSWORD_HASH, COOKIE_SECURE=1; real contacts in config.py"], ["4 Model", "models/intent_model.joblib is in the repository; no training on the server"], ["5 Bookings", "bookings.xlsx is created next to the app; persists on PythonAnywhere / a unit PC, wiped on Render/HF free tiers"], ["6 Check", "HTTPS, security_check.py, then crisis banner, a booking and staff login"]], size=14, rowh=0.7, first_bold=True)
+s = new_slide("Improving the deployment into a real website", "Deployment", "(45 s)")
+bullets(s, 0.9, 1.5, 11.6, ["Real domain + HTTPS, nginx and gunicorn instead of the Flask development server.", "Database (SQLite / PostgreSQL) with an Excel export instead of one Excel file.", "E-mail / WhatsApp notification to the unit and reminders to the student.", "One staff account per counsellor with roles and an audit log.", "Interface polish: specialist-reviewed articles, voice input, installable phone app, accessibility review.", "Monitoring: uptime, error log without personal data, monthly review of low-confidence messages."], size=17, gap=11, h=5)
+s = new_slide("Confusion matrices: the five models", "Results", "(45 s) Rows are true classes, columns predicted. 73 real held-out messages.")
+pic(s, os.path.join(REPO, "reports", "confusions", "all_models.png"), 1.6, 1.3, h=5.7, border=False)
+s = new_slide("Confusion matrix of the chosen model", "Results", "(30 s)")
+pic(s, os.path.join(REPO, "reports", "confusions", "LogisticRegression.png"), 0.8, 1.4, h=5.4, border=False)
+pic(s, FIG("confusion.png"), 7.0, 1.4, h=5.4, border=False)
+for fn, ttl in [("home_en.jpg", "Home page"), ("chat_conv.jpg", "Chat"), ("chat_booking_calendar.jpg", "Booking calendar"), ("chat_booked.jpg", "Booking confirmation"), ("crisis_en.jpg", "Crisis screen"), ("awareness_en.jpg", "Awareness articles"), ("staff_dash.jpg", "Staff dashboard"), ("staff_try.jpg", "AI test bench"), ("staff_eval.jpg", "Evaluation page")]:
+    s = new_slide("Screenshot: " + ttl, "Website", "(15 s)")
+    pic(s, SHOT(fn), 4.2, 1.25, h=5.7)
+
 # ===================================================================== SECTION 7
 divider("07", "Demo videos", "Part 1: tour of the whole site. Part 2: a student books a session", "(10 s)")
 video_slide("Demo video, part 1: the whole site (2 min)", "Demo", "Demo_Site_Tour_1080p.mp4", "poster_tour.jpg", "(2 min) Play the video: home, chat, booking with calendar and validation, crisis screen, articles, staff login, dashboard, AI test bench, evaluation.")

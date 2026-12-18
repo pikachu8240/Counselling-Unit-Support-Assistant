@@ -67,7 +67,9 @@ def export_docx(story, orig, path, team):
     hp.runs[0].font.size = Pt(9); hp.runs[0].font.color.rgb = RGBColor(0x6B, 0x72, 0x80)
 
     # cover
-    d.add_paragraph("[University logo]     [Faculty logo]     [Department logo]").alignment = WD_ALIGN_PARAGRAPH.CENTER
+    lp = d.add_paragraph(); lp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    for fn in ("university", "faculty", "department"):
+        lp.add_run().add_picture(os.path.join(os.path.dirname(os.path.abspath(__file__)), "logos", fn + ".png"), height=Cm(3)); lp.add_run("      ")
     for line in (team["university"], team["faculty"], team["department"]):
         p = d.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER; r = p.add_run(line); r.bold = True
     d.add_paragraph()
@@ -76,10 +78,10 @@ def export_docx(story, orig, path, team):
     p = d.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER; p.add_run("A bilingual (Arabic / English) chatbot with a two-layer crisis-detection system for a university counselling unit").font.size = Pt(13)
     p = d.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER; p.add_run("%s · Project 2 (AI Lab)" % team["course"])
     d.add_paragraph().add_run("Prepared by").bold = True
-    t = d.add_table(rows=1, cols=3); t.style = "Table Grid"
-    for c, h in zip(t.rows[0].cells, ("#", "Student name", "Student ID")): c.text = h; shade(c, "11705F"); c.paragraphs[0].runs[0].font.color.rgb = RGBColor(255, 255, 255); c.paragraphs[0].runs[0].bold = True
+    t = d.add_table(rows=1, cols=2); t.style = "Table Grid"
+    for c, h in zip(t.rows[0].cells, ("#", "Student name")): c.text = h; shade(c, "11705F"); c.paragraphs[0].runs[0].font.color.rgb = RGBColor(255, 255, 255); c.paragraphs[0].runs[0].bold = True
     for i, m in enumerate(team["students"], 1):
-        cells = t.add_row().cells; cells[0].text = str(i); cells[1].text = m["name"]; cells[2].text = m["id"]
+        cells = t.add_row().cells; cells[0].text = str(i); cells[1].text = m["name"]
     d.add_paragraph(); d.add_paragraph("Supervised by: " + (team["doctor"] or "Dr. ______________________"))
     p = d.add_paragraph(team["date"]); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     d.add_page_break()

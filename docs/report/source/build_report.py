@@ -226,10 +226,10 @@ story += [sp(8), Paragraph("A bilingual (Arabic / English) chatbot with a two-la
           ParagraphStyle("st", fontName="Body", fontSize=13, leading=18, alignment=TA_CENTER, textColor=DARK)), sp(12)]
 story.append(Paragraph("<b>Course:</b> %s &nbsp;·&nbsp; <b>Project 2</b> (AI Lab)" % TEAM["course"], S["center"]))
 story += [sp(24)]
-names = [[Paragraph("<b>#</b>", S["cellh"]), Paragraph("<b>Student name</b>", S["cellh"]), Paragraph("<b>Student ID</b>", S["cellh"])]]
+names = [[Paragraph("<b>#</b>", S["cellh"]), Paragraph("<b>Student name</b>", S["cellh"])]]
 for i, m in enumerate(TEAM["students"], 1):
-    names.append([Paragraph(str(i), S["cell"]), Paragraph(m["name"] or "_" * 38, S["cell"]), Paragraph(m["id"] or "_" * 16, S["cell"])])
-nt = Table(names, colWidths=[1 * cm, 10.2 * cm, W - 11.2 * cm], rowHeights=[0.62 * cm] + [0.78 * cm] * len(TEAM["students"]))
+    names.append([Paragraph(str(i), S["cell"]), Paragraph(m["name"] or "_" * 38, S["cell"])])
+nt = Table(names, colWidths=[1 * cm, W - 1 * cm], rowHeights=[0.62 * cm] + [0.78 * cm] * len(TEAM["students"]))
 nt.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), TEAL), ("LINEBELOW", (0, 1), (-1, -1), 0.4, LINE), ("VALIGN", (0, 0), (-1, -1), "BOTTOM")]))
 story += [Paragraph("<b>Prepared by</b>", ParagraphStyle("pb", fontName="Body-B", fontSize=10.5, textColor=DARK, spaceAfter=4)), nt, sp(18)]
 dr = Table([[Paragraph("<b>Supervised by</b>", S["cell"]), Paragraph(TEAM["doctor"] or "Dr.", S["cell"])]], colWidths=[3.2 * cm, W - 3.2 * cm])
@@ -1014,6 +1014,35 @@ story += tab([["Area", "Main responsibility"],
               ["Testing and security", "15 automated tests, trick testing, security check, manual browser tests"],
               ["Documentation and presentation", "Report, README, data card, model card, privacy statement, slides and demo video"]],
              [4.4 * cm, W - 4.4 * cm], caption="Areas of work.")
+story += [h2("14.1.1 What each member did and how")]
+story.append(p("This section describes, member by member, what was done and how it was done, so a reader can follow the work from the first idea to the delivered files. "
+               "The assignment of areas to names below is the team&rsquo;s working split; it can be edited before submission."))
+_n = [m["name"] or "________________" for m in TEAM["students"]]
+story += [h3("%s: idea owner, architecture and message-model training" % _n[0])]
+story += bl(["<b>The idea.</b> Started from the course brief (Project 2) and a simple observation: students hesitate to phone or visit a counselling unit, so a private 24/7 front door that books a session without asking for a name lowers the first barrier. The idea was then narrowed into five promises: booking, services information, stress support with approved articles, a crisis path that never improvises, and zero personal data.",
+             "<b>The architecture.</b> Drawn first as boxes on paper, then as the architecture figure (Figure 2): browser, Flask server, crisis check, intent model, approved replies, Excel file, staff dashboard. Every later change was checked against that drawing. The rule that decided the shape: the safety check runs <i>before</i> the model and before any reply, and only approved text is ever returned.",
+             "<b>Training of the message model.</b> Six versions of the model were trained (Chapter 4). Version 1 used the 366 hand-written seed messages. Version 4 replaced them with a 200,073-row generated training set (a slot grammar of 150,000 rows, 50,000 variants of the seeds, and 73 real messages kept aside) and re-trained TF-IDF + Logistic Regression. Five classifiers were compared on the same features (Naive Bayes, Logistic Regression, Linear SVC, SGD, Random Forest); Logistic Regression was kept because it gave 80.8% accuracy with 100% crisis recall and a far lower false-alarm rate than the Random Forest (32.8%). The crisis threshold (0.0538) was chosen from the hold-out probabilities so that no real crisis message in it is missed.",
+             "<b>Sensitive words.</b> The model and the keyword list work together: the keyword layer (135 entries) catches explicit and typo-written danger words in Arabic and English; the model catches wording the list does not contain. Appendix C lists every keyword. 11 keywords were added after two crisis messages were missed, and the report states plainly that this makes the 100% result a development result.",
+             "<b>Deployment.</b> Wrote the run scripts, the Windows build workflow and the deployment guide (Chapter 15)."])
+story += [h3("%s: data and crisis wording" % _n[1])]
+story += bl(["Wrote and cleaned the seed messages (366) in Egyptian Arabic and English for the five classes, including slang, typing mistakes and mixed Arabic/English.",
+             "Built the three separate test sets that the model never trains on: 36 crisis messages (100% recall required), 24 indirect &ldquo;trick&rdquo; messages and a false-alarm set of ordinary messages that contain scary-looking words.",
+             "Maintained the crisis keyword list and used tools/suggest_keywords.py to find wording that the list missed. The list is a draft until the unit&rsquo;s specialists approve it."])
+story += [h3("%s: front end and user experience" % _n[2])]
+story += bl(["Designed and built the Sage interface (green theme, light and dark mode, right-to-left Arabic layout, mobile layout) from the four designs the team compared.",
+             "Built the chat page, the booking form with the month calendar (working days, 45 days ahead), the contact field that changes with the chosen method, the red emergency banner with the &ldquo;Talk to a person&rdquo; link, and the awareness articles page.",
+             "Tested every page on desktop and phone widths and in both languages; the screenshots in Chapter 8 come from this work."])
+story += [h3("%s: testing and security" % _n[3])]
+story += bl(["Wrote the 15 automated tests (tests/test_app.py) and the 29-check black-box security test (tools/security_check.py).",
+             "The security test found two real gaps (no security headers, no lock-out after wrong staff passwords); both were fixed and the checks now pass 29 of 29 (Chapter 16).",
+             "Ran the manual trick tests and kept the log (docs/trick_testing_log.md)."])
+story += [h3("%s: back end, bookings and privacy" % _n[4])]
+story += bl(["Built the Flask routes (/api/chat, /api/book, /api/crisis/close, /api/feedback), the sessions and the CSRF protection, and the single Excel writer log_to_excel() with its schema guard.",
+             "Made sure no name, chat text, IP address or e-mail is ever stored: bookings.xlsx has the Bookings, Stats, Visits and Feedback sheets and nothing else.",
+             "Wrote the privacy statement shown on the site (docs/privacy_statement.md)."])
+story += [h3("%s: documentation, presentation and videos" % _n[5])]
+story += bl(["Wrote the report, the data card, the model card, the README and the deployment guide, and rebuilt the report from one script so every number agrees with the code.",
+             "Prepared the presentation and recorded the two 1080p demonstration videos (a tour of the site and a student booking a session)."])
 story += [h2("14.2 Who presents what (proposed)")]
 story.append(p("The presentation lasts ten minutes. The split below is a proposal that gives every member about the same time; the names come from team.json and the split can be edited there."))
 _pres = [("Idea, problem and solution", "1.5 min"), ("How it works: workflows and demo video", "2 min"), ("Data and the five models", "1.5 min"), ("Two-layer crisis detection and results", "2 min"), ("Application, privacy and security", "1.5 min"), ("Limitations, next steps, questions", "1.5 min")]
@@ -1057,6 +1086,21 @@ story += tab([["Host", "Excel persists?", "Notes"],
              [5.0 * cm, 2.6 * cm, W - 7.6 * cm], caption="Deployment options.")
 story.append(p("Deployment is a bonus in the brief and a public pilot needs the unit&rsquo;s approval. Before any public URL: replace the placeholder contacts, set a strong staff password hash and secret key (environment variables), and use HTTPS."))
 
+story += [h2("15.0 How the deployment works, step by step")]
+story.append(p("The application is complete and runs locally; it has <b>not</b> been published on a public address, because a public pilot needs the unit&rsquo;s approval of the replies and contacts. The steps below are how it is deployed, and are written in the order they would be done."))
+story += bl(["<b>1. Source code.</b> The repository on GitHub is the single source of truth (pikachu8240/Counselling-Unit-Support-Assistant). Every host pulls from it.",
+             "<b>2. Python server.</b> The host runs Flask through wsgi.py (a WSGI entry point). On PythonAnywhere this means: create a free account, open a Bash console, clone the repository, create a virtual environment, install requirements.txt, then point the Web tab to wsgi.py.",
+             "<b>3. Configuration.</b> Set three environment variables: SECRET_KEY, STAFF_PASSWORD_HASH and COOKIE_SECURE=1. Replace the placeholder contacts in config.py.",
+             "<b>4. Model.</b> models/intent_model.joblib is part of the repository, so no training is needed on the server. If needed: python train_large.py --save.",
+             "<b>5. Bookings file.</b> bookings.xlsx is created on first use next to the app. On PythonAnywhere or a university PC it persists; on Render or Hugging Face free tiers it is wiped on restart, so those are for demos only.",
+             "<b>6. HTTPS and checks.</b> Open the site over HTTPS, run tools/security_check.py against the local copy, then do the manual checks: crisis banner, a booking, staff login."])
+story += [h2("15.0.1 How to improve the deployment into a real website")]
+story += bl(["<b>Real domain and HTTPS</b> with a reverse proxy (nginx or the host&rsquo;s built-in one) and a production server (gunicorn) instead of the Flask development server.",
+             "<b>Database instead of Excel</b> (SQLite or PostgreSQL) for concurrent bookings, with an Excel export button for the unit; the single writer log_to_excel() makes this a small change.",
+             "<b>Notifications</b>: e-mail or WhatsApp message to the unit when a booking arrives, and a reminder to the student.",
+             "<b>Staff accounts</b> for each counsellor, with roles and an audit log, instead of one shared password.",
+             "<b>Interface polish</b>: more articles reviewed by the specialist, voice input, a progressive web app so the site installs on a phone, and an accessibility review.",
+             "<b>Monitoring</b>: uptime check, error log without personal data, and a monthly review of messages classified with low confidence to improve the training set."])
 story += [h2("15.1 Local run and the Windows program")]
 story += bl(["<b>One command:</b> <font name=\"Mono\">python START_HERE.py</font> (or RUN_WINDOWS.bat / RUN_MAC_LINUX.sh) installs what is missing and opens http://127.0.0.1:5000.",
              "<b>Windows .exe:</b> built on a Windows runner by the GitHub Actions workflow &ldquo;Build Windows EXE&rdquo; (run manually) or by build_exe.bat on a Windows PC. The bookings file is created next to the .exe so it stays on the unit&rsquo;s computer. The executable has not yet been run on Windows.",
@@ -1195,6 +1239,26 @@ story += tab([["Term", "Meaning"],
               ["CSRF", "An attack that tricks a logged-in browser into sending a request; blocked by a secret token"],
               ["RTL", "Right-to-left layout used for Arabic"]],
              [3.6 * cm, W - 3.6 * cm], caption="Glossary.")
+
+story += [h1("Appendix E. Screenshots of the Website")]
+story.append(p("Every page of the running application, in the order a student and then a staff member meets them. All screenshots were taken from the delivered application (Sage design)."))
+_shots = [("home_en.jpg", "Home page with the red emergency banner, the unit contacts and the three entry points.", .62), ("home_dark.jpg", "Home page in dark mode.", .8),
+          ("chat_conv.jpg", "Chat page: the assistant answers a stress message with an approved reply.", .6), ("chat_booking_calendar.jpg", "Booking: month calendar with working days only.", .6),
+          ("chat_booking_filled.jpg", "Booking: the contact field matches the chosen method and is validated.", .6), ("chat_booked.jpg", "Booking confirmation with a booking ID; no name was asked.", .6),
+          ("crisis_en.jpg", "Crisis screen: calm text, emergency numbers and the &ldquo;Talk to a person&rdquo; link.", .6), ("mobile_chat.jpg", "The chat on a phone.", .32),
+          ("awareness_en.jpg", "Awareness articles with category filter.", .7), ("contact_en.jpg", "Contact page with the unit and emergency numbers.", .7),
+          ("privacy_en.jpg", "Privacy statement shown to students.", .7), ("staff_login.jpg", "Staff login.", .6),
+          ("staff_dash.jpg", "Staff dashboard: statistics, charts and bookings with status update.", .62), ("staff_try.jpg", "AI test bench: the staff member types a message and sees class, probabilities and which crisis layer fired.", .62),
+          ("staff_eval.jpg", "Evaluation page: accuracy, per-class metrics, confusion matrix, crisis gate and the five-model comparison.", .62)]
+for fn, cap, wd in _shots:
+    story.append(fig(P("screenshots/" + fn), cap, W * wd, maxh=19 * cm))
+
+story += [h1("Appendix F. Confusion Matrices of the Five Models")]
+story.append(p("Each matrix is computed on the 73 real held-out messages after training on the 200,073-row set. Rows are the true class and columns the predicted class. The diagonal is correct answers. For the safety design the important row is &ldquo;crisis&rdquo;: a crisis message predicted as another class can still be caught by the keyword layer or by the lower crisis threshold."))
+story.append(fig(P("../../../reports/confusions/all_models.png"), "The five candidate models side by side (accuracy in each title).", W * 0.98))
+for nm, cap in [("LogisticRegression", "Logistic Regression (chosen model)."), ("ComplementNB", "Complement Naive Bayes."), ("LinearSVC", "Linear SVC with calibration."), ("SGD", "SGD classifier (modified Huber loss)."), ("RandomForest", "Random Forest (200 trees).")]:
+    story.append(fig(P("../../../reports/confusions/%s.png" % nm), "Confusion matrix: " + cap, W * 0.6))
+story.append(fig(P("figures/confusion.png"), "Confusion matrix of the deployed model on the 25% hold-out of the original seed messages (evaluate.py).", W * 0.6))
 
 # keep every heading together with what follows it
 _final = []

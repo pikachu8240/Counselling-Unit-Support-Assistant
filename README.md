@@ -17,11 +17,14 @@ diagnoses and never gives treatment advice.
 
 | Item | File |
 |---|---|
-| Technical report (English, 80 pages, Times 12, 19 chapters) | [`docs/report/Technical_Report.pdf`](docs/report/Technical_Report.pdf) |
-| Technical report, editable Word version | [`docs/report/Technical_Report.docx`](docs/report/Technical_Report.docx) |
-| Presentation draft (47 slides, fade + click animations, both videos embedded) | [`docs/presentation/Presentation.pptx`](docs/presentation/Presentation.pptx) |
-| 1080p video: tour of the whole site (about 2 min) | [`docs/demo/Demo_Site_Tour_1080p.mp4`](docs/demo/Demo_Site_Tour_1080p.mp4) |
-| 1080p video: a student books a session, with captions (about 90 s) | [`docs/demo/Demo_Student_Journey_1080p.mp4`](docs/demo/Demo_Student_Journey_1080p.mp4) |
+| Technical report (English, 95 pages, Times 12, 19 chapters + screenshots and confusion matrices) | [`docs/report/Technical_Report.pdf`](docs/report/Technical_Report.pdf) / [`.docx`](docs/report/Technical_Report.docx) |
+| Presentation (English, 66 slides, animated, both videos embedded) | [`docs/presentation/Presentation.pptx`](docs/presentation/Presentation.pptx) |
+| Intent models report (5 models, confusion matrices) | [`docs/models/Models_Report.pdf`](docs/models/Models_Report.pdf) |
+| Google Colab notebooks (one per model + comparison) | [`notebooks/`](notebooks/) |
+| Arabic report, presentation and team guide | [`docs/arabic/`](docs/arabic/) |
+| Application guide | [`docs/APPLICATION_GUIDE.md`](docs/APPLICATION_GUIDE.md) |
+| 1080p video: tour of the whole site | [`docs/demo/Demo_Site_Tour_1080p.mp4`](docs/demo/Demo_Site_Tour_1080p.mp4) |
+| 1080p video: a student books a session | [`docs/demo/Demo_Student_Journey_1080p.mp4`](docs/demo/Demo_Student_Journey_1080p.mp4) |
 | Data card · model card · privacy statement · trick-testing log · deploy guide | [`docs/`](docs/) |
 
 **Contents:** [Status vs. the brief](#1-status-against-the-instructors-brief) · [Student journey](#2-how-it-works-the-students-side) · [Staff side](#3-the-staff-side) · [The AI](#4-the-ai-models-training-and-results) · [Sensitive words](#5-crisis-keywords-the-sensitive-words) · [Data](#6-data) · [Privacy](#7-privacy-and-the-excel-file) · [Run / deploy / .exe](#8-run-deploy-build-an-exe) · [Repo map](#9-repository-map) · [Open items](#10-what-is-still-open-honest-list)
@@ -279,7 +282,7 @@ docs/                 data card, model card, privacy statement, flowchart, trick
 tests/                13 pytest tests
 ```
 
-**Technical report (English, 80 pages; PDF and Word):** abstract, introduction, contents, lists of figures and tables, requirements, architecture, methodology, code walk-through, user journeys (student and staff) with real transcripts, the crisis keywords, results, testing, limitations, deployment, references. Rebuild: `pip install reportlab arabic-reshaper python-bidi matplotlib pillow python-pptx` then `python docs/report/source/build_report.py` (names, doctor and logos: `docs/report/source/team.json`, `logos/`) and `python docs/report/source/build_slides.py` for the slides.
+**Technical report (English, 95 pages; PDF and Word):** abstract, introduction, contents, lists of figures and tables, requirements, architecture, methodology, code walk-through, user journeys (student and staff) with real transcripts, the crisis keywords, results, testing, limitations, deployment, references. Rebuild: `pip install reportlab arabic-reshaper python-bidi matplotlib pillow python-pptx` then `python docs/report/source/build_report.py` (names, doctor and logos: `docs/report/source/team.json`, `logos/`) and `python docs/report/source/build_slides.py` for the slides.
 
 ---
 
